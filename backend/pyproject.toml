@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "skyle"
+version = "1.7.0"
+description = "Painel visual e auto-hospedado de projetos, atualizado por agentes via MCP."
+requires-python = ">=3.12"
+license = "AGPL-3.0-or-later"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "sqlmodel>=0.0.22",
+  "sqlalchemy>=2.0.42",
+  "alembic>=1.14",
+  "python-multipart>=0.0.20",
+  "mcp>=2.3,<3",
+  "typer>=0.15",
+  "cryptography>=44",
+  "pillow>=11",
+  # Vem pelo mcp; 1.45.2 corrige o CVE-2026-126360 apontado pelo pip-audit (fase 27).
+  "opentelemetry-api>=1.45.2",
+]
+
+[project.scripts]
+skyle = "skyle.cli:app"
+
+[project.gui-scripts]
+skyle-desktop = "skyle.desktop.aplicativo:main"
+
+[project.optional-dependencies]
+# Versão desktop (janela nativa e bandeja); o Docker não instala.
+desktop = [
+  "pywebview>=6.2",
+  "pystray>=0.19",
+  "platformdirs>=4.3",
+  "psutil>=7",
+  # Avisos nativos do Windows (toast com botões), fase 24.
+  "winrt-runtime>=3; sys_platform == 'win32'",
+  "winrt-Windows.Foundation>=3; sys_platform == 'win32'",
+  "winrt-Windows.Data.Xml.Dom>=3; sys_platform == 'win32'",
+  "winrt-Windows.UI.Notifications>=3; sys_platform == 'win32'",
+]
+empacotar = [
+  "pyinstaller>=6.20",
+]
+dev = [
+  "pytest>=8",
+  "httpx2>=2.13",
+  "pylint>=3.3",
+  "bandit>=1.8",
+  # Fase 27: testes com entradas geradas e auditoria de vulnerabilidades.
+  "hypothesis>=6.100",
+  "pip-audit>=2.7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["skyle"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pylint.main]
+ignore-paths = ["^skyle[/\\\\]migrations[/\\\\]versions[/\\\\].*$"]
+
+[tool.pylint.design]
+max-args = 8
+
+[tool.pylint.basic]
+no-docstring-rgx = "^(_|test_)"
+
+[tool.pylint."messages control"]
+disable = ["too-few-public-methods"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

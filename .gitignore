@@ -1,0 +1,40 @@
+.ai-memory-*/
+
+# Claude Code: configuração local da máquina (hooks e permissões)
+.claude/settings.local.json
+
+# Backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+*.egg-info/
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Dados locais (banco e token)
+data/
+*.db
+*.db-*
+.env*
+!.env.example
+.skyle-termos-pessoais.local.json
+
+# Versão desktop (PyInstaller)
+/build/
+/dist/
+
+# Integrações locais de agentes (cada pessoa configura as suas)
+.codex/
+.agents/
+.claude/skills/
+.ai-memory.toml
+.mcp.json
+CLAUDE.local.md
+
+# Regras pessoais de agentes desta máquina
+AGENTS.override.md

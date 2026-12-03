@@ -1,0 +1,53 @@
+# Exemplo de instalação local do Skyle.
+# A porta é publicada só em 127.0.0.1: o painel não fica acessível pela rede.
+#
+# Pasta raiz dos projetos: defina SKYLE_PASTA_PROJETOS no arquivo .env ao lado
+# deste (fora do git), com o caminho do host. Exemplo:
+#   SKYLE_PASTA_PROJETOS=C:/Projetos
+# Ela é montada em /projetos, com escrita, e o Skyle converte um caminho no outro.
+#
+# Fontes de uso (coleta de tokens, opcionais): defina no .env as pastas abaixo.
+# Cada uma é montada SOMENTE LEITURA; sem a variável, a fonte fica desligada e a
+# montagem cai num volume vazio. O Skyle guarda só números e metadados, nunca o texto.
+#   SKYLE_FONTE_CLAUDE=C:/Users/voce/.claude/projects        (só esta pasta)
+#   SKYLE_FONTE_CODEX=C:/Users/voce/.codex/sessions          (nunca a ~/.codex inteira: tem o auth.json)
+#   SKYLE_FONTE_AI_MEMORY=C:/Users/voce/AppData/Local/ai-memory/logs  (só os logs)
+#
+# Backup local: defina SKYLE_PASTA_BACKUP no .env com uma pasta do host (de preferência
+# em outro disco ou numa pasta sincronizada). Ela é montada em /backups. Sem ela, os
+# pacotes ficam em /data/backups, no mesmo volume dos dados, e a tela avisa.
+# Veja o .env.example e docs/guia/backup.md.
+services:
+  skyle:
+    build: .
+    image: skyle:local
+    container_name: skyle
+    ports:
+      # Para publicar em outra porta do computador (ex.: 9000:8420), informe-a também em
+      # SKYLE_PORTA_PUBLICA: o Skyle recusa pedidos com outro cabeçalho Host (DNS rebinding).
+      - "127.0.0.1:8420:8420"
+    environment:
+      SKYLE_RAIZ_PROJETOS: /projetos
+      SKYLE_RAIZ_HOST: ${SKYLE_PASTA_PROJETOS:?defina SKYLE_PASTA_PROJETOS no .env (pasta raiz dos projetos)}
+      SKYLE_USO_CLAUDE: ${SKYLE_FONTE_CLAUDE:+/fontes/claude}
+      SKYLE_USO_CODEX: ${SKYLE_FONTE_CODEX:+/fontes/codex}
+      SKYLE_USO_AI_MEMORY: ${SKYLE_FONTE_AI_MEMORY:+/fontes/ai-memory}
+      SKYLE_BACKUP_DIR: ${SKYLE_PASTA_BACKUP:+/backups}
+      SKYLE_BACKUP_HOST: ${SKYLE_PASTA_BACKUP:-}
+      SKYLE_PORTA_PUBLICA: ${SKYLE_PORTA_PUBLICA:-}
+    volumes:
+      - skyle-dados:/data
+      # Para só leitura, acrescente :ro (o Skyle mostra os arquivos para criar à mão).
+      - ${SKYLE_PASTA_PROJETOS}:/projetos
+      - ${SKYLE_FONTE_CLAUDE:-skyle-fonte-vazia}:/fontes/claude:ro
+      - ${SKYLE_FONTE_CODEX:-skyle-fonte-vazia}:/fontes/codex:ro
+      - ${SKYLE_FONTE_AI_MEMORY:-skyle-fonte-vazia}:/fontes/ai-memory:ro
+      - ${SKYLE_PASTA_BACKUP:-skyle-backup-vazio}:/backups
+    restart: unless-stopped
+
+volumes:
+  skyle-dados:
+  # Ocupa a montagem de uma fonte desligada; fica vazio.
+  skyle-fonte-vazia:
+  # Ocupa /backups quando SKYLE_PASTA_BACKUP não foi definida; fica vazio.
+  skyle-backup-vazio:

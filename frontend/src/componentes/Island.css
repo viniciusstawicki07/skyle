@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Animações das ilhas (fase 24, docs/mockup/conforto/Ilhas.dc.html; desempenho em #141).
+   Cada peça animada é uma camada HTML (.ilh-camada) do tamanho da ilha, com o mesmo
+   viewBox do desenho, e só anima transform e opacity: o navegador move a camada na placa
+   de vídeo sem repintar o SVG. Os deslocamentos ficam em % da camada (240 × 230 unidades)
+   e os centros de giro em % também, para valer em qualquer tamanho de ilha.
+   Valem apenas sem "reduzir movimento" no sistema e com a chave Animações ligada
+   (Configurações › Aparência marca :root[data-animacoes="desligadas"]). Param com o mapa
+   fora da tela (.mapa[data-fora]), com a página escondida (:root[data-oculto]) e com a
+   janela sem uso há um minuto (:root[data-ocioso]). */
+
+.ilha { position: relative; width: 100%; height: 100%; }
+.ilha > svg { display: block; }
+
+.ilh-camada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ilh-camada > svg { display: block; overflow: visible; }
+
+/* Filete da cachoeira: recorta os traços da água que descem. */
+.ilh-agua-recorte {
+  position: absolute;
+  left: 71.667%;
+  top: 49.13%;
+  width: 3.75%;
+  height: 36.522%;
+  overflow: hidden;
+  border-radius: 30%;
+  pointer-events: none;
+}
+
+.ilh-agua-recorte .ilh-camada { inset: auto 0; top: -38.095%; height: 138.095%; }
+
+/* Janelas da cidade: acesas só à noite. Janelas do prédio: brilho fixo de dia. */
+.ilh-janela--noite { opacity: 0; }
+:root[data-tema="escuro"] .ilh-janela--noite { opacity: 1; }
+.ilh-janela:not(.ilh-janela--noite) { opacity: 0.55; }
+
+/* Faíscas do agente que trabalha no projeto, na cor dele. */
+.ilh-faiscas--claude { fill: var(--sk-claude); }
+.ilh-faiscas--codex { fill: var(--sk-codex); }
+.ilh-faiscas--outro { fill: var(--sk-turquoise); }
+:root[data-tema="escuro"] .ilh-faiscas--claude { fill: var(--sk-claude-texto); }
+:root[data-tema="escuro"] .ilh-faiscas--codex { fill: var(--sk-codex-texto); }
+.ilh-faisca { opacity: 0; }
+
+/* Centros das peças que giram ou balançam, em % da ilha (viewBox 240 × 230). */
+.ilh-moinho { transform-origin: 77.917% 28.696%; }
+.ilh-guindaste { transform-origin: 56.667% 17.391%; }
+.ilh-antena { transform-origin: 56.667% 29.565%; }
+.ilh-bandeira { transform-origin: 45.833% 14.13%; }
+.ilh-farol { transform-origin: 25% 17.391%; }
+.ilh-fumaca { transform-origin: 23.75% 32.174%; }
+.ilh-fumaca--2 { transform-origin: 24.167% 30.435%; }
+.ilh-fumaca--3 { transform-origin: 24.583% 28.696%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-animacoes="desligadas"]) .ilh-camada:not(.ilh-estatica) { will-change: transform, opacity; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-agua { animation: ilh-agua 1.2s linear infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-agua--2 { animation-delay: -0.5s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-passaro { animation: ilh-voo 9s ease-in-out infinite alternate; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-guindaste { animation: ilh-guindaste 7s ease-in-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-moinho { animation: ilh-giro 5s linear infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-fumaca { animation: ilh-fumaca 3.3s ease-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-fumaca--2 { animation-delay: -1.1s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-fumaca--3 { animation-delay: -2.2s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-led { animation: ilh-led 1.1s steps(1) infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-led--2 { animation-delay: -0.4s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-led--3 { animation-delay: -0.8s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-antena { animation: ilh-guindaste 11s ease-in-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-bandeira { animation: ilh-bandeira 1.4s ease-in-out infinite alternate; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-nuvens { animation: ilh-nuvens 9s ease-in-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-farol { animation: ilh-farol 2.4s ease-in-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-faisca { animation: ilh-faisca 2.2s ease-out infinite; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-faisca--2 { animation-delay: -0.7s; }
+  :root:not([data-animacoes="desligadas"]) .ilha .ilh-faisca--3 { animation-delay: -1.4s; }
+  /* Janelas acesas piscam devagar só à noite; de dia ficam paradas. */
+  :root[data-tema="escuro"]:not([data-animacoes="desligadas"]) .ilha .ilh-janela { animation: ilh-janela 5s steps(1) infinite; }
+  :root[data-tema="escuro"]:not([data-animacoes="desligadas"]) .ilha .ilh-janela--2 { animation-delay: -1.7s; }
+  :root[data-tema="escuro"]:not([data-animacoes="desligadas"]) .ilha .ilh-janela--3 { animation-delay: -3.1s; }
+}
+
+/* Página escondida ou janela sem uso: tudo para, sem gastar quadros. */
+:root:is([data-oculto], [data-ocioso]) .ilh-camada { animation-play-state: paused !important; }
+
+/* Sem animação, as faíscas ficam paradas e visíveis: o sinal do agente não some. */
+@media (prefers-reduced-motion: reduce) {
+  .ilha .ilh-faisca { opacity: 1; }
+}
+:root[data-animacoes="desligadas"] .ilha .ilh-faisca { opacity: 1; }
+
+/* Deslocamentos em % da camada: 1 unidade = 0,4167% na largura e 0,4348% na altura. */
+@keyframes ilh-agua { to { transform: translateY(13.793%); } }
+@keyframes ilh-voo { from { transform: translate(-10%, 1.739%); } to { transform: translate(15%, -2.609%); } }
+@keyframes ilh-guindaste { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+@keyframes ilh-giro { to { transform: rotate(360deg); } }
+@keyframes ilh-fumaca {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  25% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-11.304%) scale(1.4); }
+}
+@keyframes ilh-led { 50% { opacity: 0.2; } }
+@keyframes ilh-bandeira { from { transform: skewY(-7deg) scaleX(0.9); } to { transform: skewY(6deg) scaleX(1); } }
+@keyframes ilh-nuvens { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4.167%); } }
+@keyframes ilh-farol { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.2); } }
+@keyframes ilh-faisca {
+  0% { opacity: 0; transform: translateY(2.609%); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-9.565%); }
+}
+@keyframes ilh-janela { 0%, 60% { opacity: 0.5; } 61%, 100% { opacity: 1; } }

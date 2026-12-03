@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work as expected. / Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove tokens, personal paths and private project names before posting. Demo mode screenshots are welcome.
+        Tire tokens, caminhos pessoais e nomes de projetos privados antes de enviar. Capturas do modo demonstração são bem-vindas.
+  - type: input
+    id: versao
+    attributes:
+      label: Skyle version / Versão do Skyle
+      description: Settings › About / Configurações › Sobre
+      placeholder: "1.7.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: instalacao
+    attributes:
+      label: How do you run Skyle? / Como você roda o Skyle?
+      options:
+        - Desktop app (Windows)
+        - Desktop app (macOS)
+        - Desktop app (Linux)
+        - Docker
+        - From source / A partir do código
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Operating system / Sistema operacional
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04…
+  - type: textarea
+    id: passos
+    attributes:
+      label: Steps to reproduce / Passos para reproduzir
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Expected and actual behavior / O esperado e o que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: registros
+    attributes:
+      label: Logs or screenshots / Logs ou capturas
+      description: Desktop logs are in the data folder, under `logs/`. / Os logs do desktop ficam na pasta de dados, em `logs/`.
+      render: text

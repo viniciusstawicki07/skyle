@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">skyle</title>
+  <desc id="descricao">Céu à noite com nuvens e uma ilha flutuante low poly, o símbolo e o nome skyle.</desc>
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#081524"/>
+      <stop offset="0.55" stop-color="#0E2236"/>
+      <stop offset="1" stop-color="#143049"/>
+    </linearGradient>
+    <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.5"/>
+    </linearGradient>
+    <filter id="noite" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0.92"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.84"/>
+        <feFuncG type="linear" slope="0.84"/>
+        <feFuncB type="linear" slope="0.84"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="brilho" x="-100%" y="-20%" width="300%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <clipPath id="moldura"><rect width="1280" height="400" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#moldura)">
+    <rect width="1280" height="400" fill="url(#ceu)"/>
+    <g fill="#FFFFFF" opacity="0.85"><circle cx="0.1" cy="287.3" r="0.92" fill-opacity="0.55"/><circle cx="269.5" cy="227.6" r="1.19" fill-opacity="0.8"/><circle cx="421.5" cy="234.6" r="1.43" fill-opacity="1"/><circle cx="694.8" cy="213.6" r="1.30" fill-opacity="0.55"/><circle cx="1045.4" cy="75.5" r="1.01" fill-opacity="0.8"/><circle cx="906.1" cy="217.8" r="0.66" fill-opacity="1"/><circle cx="875.4" cy="146.0" r="1.61" fill-opacity="0.55"/><circle cx="1033.5" cy="38.3" r="1.16" fill-opacity="0.8"/><circle cx="1181.7" cy="214.8" r="1.31" fill-opacity="1"/><circle cx="739.1" cy="284.5" r="1.60" fill-opacity="0.55"/><circle cx="476.5" cy="104.6" r="1.52" fill-opacity="0.8"/><circle cx="425.3" cy="47.6" r="0.93" fill-opacity="1"/><circle cx="548.4" cy="92.0" r="1.63" fill-opacity="0.55"/><circle cx="713.4" cy="227.5" r="1.57" fill-opacity="0.8"/><circle cx="75.0" cy="85.3" r="1.22" fill-opacity="1"/><circle cx="651.3" cy="131.5" r="0.81" fill-opacity="0.55"/><circle cx="1163.5" cy="17.1" r="1.00" fill-opacity="0.8"/><circle cx="440.5" cy="207.3" r="1.62" fill-opacity="1"/><circle cx="659.0" cy="51.7" r="1.05" fill-opacity="0.55"/><circle cx="363.0" cy="113.7" r="1.07" fill-opacity="0.8"/><circle cx="425.7" cy="165.9" r="1.28" fill-opacity="1"/><circle cx="298.5" cy="282.8" r="1.10" fill-opacity="0.55"/><circle cx="1104.7" cy="198.2" r="1.30" fill-opacity="0.8"/><circle cx="660.8" cy="157.5" r="1.36" fill-opacity="1"/><circle cx="1202.7" cy="123.8" r="1.38" fill-opacity="0.55"/><circle cx="321.4" cy="183.1" r="0.99" fill-opacity="0.8"/><circle cx="423.2" cy="122.1" r="1.47" fill-opacity="1"/><circle cx="1123.3" cy="34.7" r="1.50" fill-opacity="0.55"/><circle cx="99.5" cy="126.9" r="0.77" fill-opacity="0.8"/><circle cx="99.7" cy="310.8" r="0.84" fill-opacity="1"/><circle cx="809.4" cy="45.0" r="1.10" fill-opacity="0.55"/><circle cx="758.9" cy="43.0" r="1.61" fill-opacity="0.8"/><circle cx="1132.2" cy="277.9" r="1.57" fill-opacity="1"/><circle cx="1161.9" cy="237.5" r="0.90" fill-opacity="0.55"/><circle cx="13.4" cy="77.5" r="0.68" fill-opacity="0.8"/><circle cx="2.0" cy="192.5" r="0.85" fill-opacity="1"/><circle cx="948.7" cy="152.7" r="1.36" fill-opacity="0.55"/><circle cx="304.7" cy="275.2" r="0.86" fill-opacity="0.8"/><circle cx="478.6" cy="279.0" r="0.73" fill-opacity="1"/><circle cx="626.3" cy="0.9" r="1.60" fill-opacity="0.55"/><circle cx="815.3" cy="287.7" r="0.62" fill-opacity="0.8"/><circle cx="1152.1" cy="58.7" r="1.67" fill-opacity="1"/><circle cx="723.6" cy="212.0" r="0.89" fill-opacity="0.55"/><circle cx="285.2" cy="65.2" r="1.22" fill-opacity="0.8"/><circle cx="67.0" cy="240.1" r="1.37" fill-opacity="1"/><circle cx="914.0" cy="155.4" r="0.64" fill-opacity="0.55"/><circle cx="141.2" cy="286.7" r="0.74" fill-opacity="0.8"/><circle cx="880.5" cy="278.6" r="0.64" fill-opacity="1"/><circle cx="1130.4" cy="268.7" r="1.69" fill-opacity="0.55"/><circle cx="1221.5" cy="238.6" r="1.06" fill-opacity="0.8"/><circle cx="317.7" cy="227.0" r="1.57" fill-opacity="1"/><circle cx="509.8" cy="73.2" r="1.05" fill-opacity="0.55"/><circle cx="1135.3" cy="174.3" r="0.99" fill-opacity="0.8"/><circle cx="795.5" cy="229.3" r="0.97" fill-opacity="1"/><circle cx="928.3" cy="131.9" r="0.82" fill-opacity="0.55"/><circle cx="399.0" cy="307.5" r="1.69" fill-opacity="0.8"/><circle cx="809.5" cy="272.1" r="1.61" fill-opacity="1"/><circle cx="255.4" cy="201.3" r="0.75" fill-opacity="0.55"/><circle cx="636.7" cy="173.9" r="1.45" fill-opacity="0.8"/><circle cx="1210.6" cy="150.4" r="0.81" fill-opacity="1"/><circle cx="571.7" cy="51.8" r="1.33" fill-opacity="0.55"/><circle cx="667.8" cy="175.2" r="1.16" fill-opacity="0.8"/><circle cx="969.1" cy="113.1" r="1.43" fill-opacity="1"/><circle cx="33.3" cy="93.2" r="1.20" fill-opacity="0.55"/><circle cx="259.5" cy="225.6" r="0.92" fill-opacity="0.8"/><circle cx="301.7" cy="205.8" r="1.07" fill-opacity="1"/><circle cx="96.4" cy="241.1" r="1.51" fill-opacity="0.55"/><circle cx="1171.8" cy="283.9" r="1.35" fill-opacity="0.8"/><circle cx="1227.4" cy="7.9" r="1.44" fill-opacity="1"/><circle cx="769.3" cy="225.9" r="1.59" fill-opacity="0.55"/></g>
+    <g transform="translate(40 40) scale(1.214)" opacity="0.9" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    <polygon points="14,30 34,26 26,48" fill="#203649"/>
+  </g>
+    <g transform="translate(560 26) scale(0.857)" opacity="0.75" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    <polygon points="14,30 34,26 26,48" fill="#203649"/>
+  </g>
+    <g transform="translate(1110 70) scale(1.357)" opacity="0.85" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    <polygon points="14,30 34,26 26,48" fill="#203649"/>
+  </g>
+    <g transform="translate(640 300) scale(1.714)" opacity="0.9" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    <polygon points="14,30 34,26 26,48" fill="#203649"/>
+  </g>
+    <g transform="translate(690 120) scale(0.900)">
+    <polygon points="10,0 20,12 10,32" fill="#3E8C99"/>
+    <polygon points="10,0 0,12 10,32" fill="#2F6E7A"/>
+    <polygon points="0,12 10,0 20,12 10,16" fill="#5BA9B4"/>
+  </g>
+    <g transform="translate(1180 250) scale(0.700)">
+    <polygon points="10,0 20,12 10,32" fill="#3E8C99"/>
+    <polygon points="10,0 0,12 10,32" fill="#2F6E7A"/>
+    <polygon points="0,12 10,0 20,12 10,16" fill="#5BA9B4"/>
+  </g>
+    <g transform="translate(790 34) scale(1.42)">
+  <ellipse cx="120" cy="222" rx="70" ry="6" fill="#000000" opacity="0.07"/>
+  <g filter="url(#noite)">
+    <polygon points="20,90 120,140 80,150" fill="#8E99A7"/>
+    <polygon points="20,90 80,150 34,132" fill="#7F8A99"/>
+    <polygon points="34,132 80,150 72,182" fill="#99A4B1"/>
+    <polygon points="80,150 120,140 118,215" fill="#8794A2"/>
+    <polygon points="80,150 118,215 72,182" fill="#A3ADB9"/>
+    <polygon points="120,140 220,90 165,150" fill="#AEB8C3"/>
+    <polygon points="220,90 206,136 165,150" fill="#BCC5CE"/>
+    <polygon points="206,136 166,186 165,150" fill="#A4AFBB"/>
+    <polygon points="165,150 166,186 118,215" fill="#B5BEC8"/>
+    <polygon points="120,140 165,150 118,215" fill="#C3CBD3"/>
+    <polygon points="20,90 120,140 220,90 220,97 120,147 20,97" fill="#5FA94F"/>
+    <polygon points="20,90 120,40 220,90 120,140" fill="#86CF6E"/>
+    <polygon points="20,90 120,40 100,82" fill="#FFFFFF" opacity="0.12"/>
+    <polygon points="120,40 220,90 150,78" fill="#FFFFFF" opacity="0.06"/>
+    <polygon points="20,90 100,82 120,140" fill="#000000" opacity="0.04"/>
+    <polygon points="150,78 220,90 120,140" fill="#000000" opacity="0.06"/>
+    <polyline points="20,90 100,82 120,140 150,78 220,90" fill="none" stroke="#FFFFFF" stroke-width="0.8" opacity="0.25"/>
+    <polygon points="20,90 120,40 220,90 206,136 166,186 118,215 72,182 34,132" fill="url(#luz)"/>
+    <polygon points="41,96 48,76 55,96" fill="#3F9E5A"/><polygon points="48,76 55,96 48,96" fill="#2E7A45"/>
+    <polygon points="55,106 62,86 69,106" fill="#3F9E5A"/><polygon points="62,86 69,106 62,106" fill="#2E7A45"/>
+    <polygon points="173,84 180,64 187,84" fill="#3F9E5A"/><polygon points="180,64 187,84 180,84" fill="#2E7A45"/>
+    <polygon points="189,95 196,75 203,95" fill="#3F9E5A"/><polygon points="196,75 203,95 196,95" fill="#2E7A45"/>
+    <polygon points="148,118 155,98 162,118" fill="#3F9E5A"/><polygon points="155,98 162,118 155,118" fill="#2E7A45"/>
+    <polygon points="81,120 88,100 95,120" fill="#3F9E5A"/><polygon points="88,100 95,120 88,120" fill="#2E7A45"/>
+    <polygon points="90,50 110,60 110,110 90,100" fill="#1E8F84"/>
+    <polygon points="110,60 130,50 130,100 110,110" fill="#2BB7A8"/>
+    <polygon points="90,50 110,40 130,50 110,60" fill="#BDEDE6"/>
+    <polygon points="114,70 126,64 126,68 114,74" fill="#FFFFFF" opacity="0.55"/>
+    <polygon points="114,82 126,76 126,80 114,86" fill="#FFFFFF" opacity="0.55"/>
+    <polygon points="114,94 126,88 126,92 114,98" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+  <rect x="168" y="109" width="17" height="92" rx="8" fill="#CFF2FD" opacity="0.35" filter="url(#brilho)"/>
+  <polygon points="160,96 182,108 176,112 154,100" fill="#BDEBFA"/>
+  <rect x="172" y="113" width="9" height="84" rx="3" fill="#CFF2FD"/>
+  <ellipse cx="176" cy="199" rx="12" ry="4" fill="#E9F9FE"/>
+</g>
+    <g transform="translate(760 318) scale(1.500)" opacity="0.95" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    
+  </g>
+    <g transform="translate(-30 330) scale(1.857)" opacity="0.8" fill-opacity="0.7">
+    <polygon points="0,48 14,30 34,26 46,10 72,6 92,18 112,16 130,32 140,48" fill="#22394D"/>
+    <polygon points="46,10 72,6 60,30" fill="#1C3245"/>
+    <polygon points="92,18 112,16 104,36" fill="#1A2F41"/>
+    
+  </g>
+    <g transform="translate(110 112) scale(1.5)">
+    <polygon points="10,43 50,63 32,62" fill="#8E99A7"/>
+    <polygon points="32,62 50,63 50,92" fill="#7F8A99"/>
+    <polygon points="10,43 32,62 50,92" fill="#9AA5B2"/>
+    <polygon points="50,63 90,43 68,62" fill="#AEB8C3"/>
+    <polygon points="68,62 90,43 50,92" fill="#BCC5CE"/>
+    <polygon points="50,63 68,62 50,92" fill="#C9D0D8"/>
+    <polygon points="10,38 50,58 90,38 90,43 50,63 10,43" fill="#5FA94F"/>
+    <polygon points="10,38 50,18 90,38 50,58" fill="#86CF6E"/>
+    <polygon points="10,38 50,18 42,36" fill="#FFFFFF" opacity="0.18"/>
+    <polygon points="58,40 90,38 50,58" fill="#000000" opacity="0.07"/>
+    <polygon points="40,24 47,27.5 47,42 40,38.5" fill="#1E8F84"/>
+    <polygon points="47,27.5 54,24 54,38.5 47,42" fill="#2BB7A8"/>
+    <polygon points="40,24 47,20.5 54,24 47,27.5" fill="#BDEDE6"/>
+    <polygon points="63,40 68,28 73,40" fill="#3F9E5A"/>
+    <polygon points="68,28 73,40 68,40" fill="#2E7A45"/>
+  </g>
+    <path d="M310.70 239.85L310.70 239.85Q303.70 239.85 298.02 238.59Q292.35 237.34 288.12 234.96Q283.90 232.59 281.19 229.22Q278.49 225.86 277.43 221.76L277.43 221.76L293.27 214.77Q294.20 217.01 296.51 219.32Q298.82 221.63 302.71 223.08Q306.60 224.54 312.15 224.54L312.15 224.54Q317.43 224.54 320.40 223.02Q323.37 221.50 323.37 218.60L323.37 218.60Q323.37 216.48 321.72 215.23Q320.07 213.98 316.77 212.99Q313.47 212.00 308.58 211.07L308.58 211.07Q303.57 210.02 298.42 208.63Q293.27 207.24 288.78 204.80Q284.30 202.36 281.59 198.33Q278.88 194.31 278.88 188.10L278.88 188.10Q278.88 181.64 282.32 176.82Q285.75 172 292.55 169.23Q299.34 166.46 309.11 166.46L309.11 166.46Q317.82 166.46 324.42 168.70Q331.02 170.94 335.45 175.10Q339.87 179.26 341.58 185.07L341.58 185.07L324.56 191.14Q323.90 188.24 321.85 186.12Q319.80 184.01 316.70 182.89Q313.60 181.77 309.38 181.77L309.38 181.77Q304.23 181.77 301.39 183.35Q298.55 184.94 298.55 187.58L298.55 187.58Q298.55 189.69 300.47 191.07Q302.38 192.46 305.94 193.38Q309.51 194.31 314.39 195.36L314.39 195.36Q319.54 196.42 324.62 197.81Q329.70 199.19 333.86 201.50Q338.02 203.81 340.46 207.57Q342.90 211.34 342.90 217.28L342.90 217.28Q342.90 224.27 339.21 229.35Q335.51 234.44 328.32 237.14Q321.12 239.85 310.70 239.85ZM371.55 238L350.69 238L350.69 142.83L371.55 142.83L371.55 195.36Q375.38 192.59 378.74 189.42Q382.11 186.26 384.95 182.82Q387.78 179.39 390.09 175.76Q392.40 172.13 394.12 168.30L394.12 168.30L418.41 168.30Q416.69 173.45 413.66 178.53Q410.62 183.62 406.26 187.91Q401.91 192.20 395.90 195.23Q389.90 198.27 382.37 199.32L382.37 199.32L382.37 201.70Q391.88 199.85 398.01 201.63Q404.15 203.42 407.85 207.38Q411.54 211.34 413.52 216.62Q415.50 221.90 416.82 227.04L416.82 227.04L419.60 238L396.50 238L395.18 231.40Q393.86 224.93 392.07 220.31Q390.29 215.69 386.99 213.12Q383.69 210.54 377.49 210.54L377.49 210.54L371.55 210.54L371.55 238ZM453.39 262.29L453.39 262.29Q448.11 262.29 442.56 261.36Q437.02 260.44 432.07 258.66Q427.12 256.88 423.56 253.97L423.56 253.97L428.70 235.10Q433.32 239.45 439.86 241.56Q446.39 243.68 452.46 243.68L452.46 243.68Q459.46 243.68 464.01 240.97Q468.57 238.26 471.01 232.65Q473.45 227.04 473.85 218.73L473.85 218.73L474.51 207.24L471.34 207.24Q470.15 215.82 467.18 221.24Q464.21 226.65 459.66 229.22Q455.10 231.80 448.90 231.80L448.90 231.80Q441.24 231.80 436.10 227.97Q430.95 224.14 428.37 216.42Q425.80 208.70 425.80 197.21L425.80 197.21L425.80 168.30L447.18 168.30L447.18 191.93Q447.18 204.08 449.63 209.29Q452.07 214.50 457.35 214.50L457.35 214.50Q460.12 214.50 462.36 212.92Q464.61 211.34 466.19 208.43Q467.78 205.53 468.63 201.37Q469.49 197.21 469.49 192.06L469.49 192.06L469.49 168.30L490.74 168.30L490.74 219.52Q490.74 227.84 489.23 234.70Q487.71 241.56 484.74 246.71Q481.77 251.86 477.28 255.36Q472.79 258.86 466.85 260.57Q460.91 262.29 453.39 262.29ZM523.74 238L502.89 238L502.89 142.96L523.74 142.96L523.74 238ZM569.42 239.85L569.42 239.85Q560.70 239.85 553.84 237.54Q546.98 235.23 542.16 230.74Q537.34 226.25 534.83 219.65Q532.32 213.05 532.32 204.47L532.32 204.47Q532.32 196.16 534.77 189.16Q537.21 182.16 541.76 177.08Q546.32 172 552.98 169.23Q559.65 166.46 567.96 166.46L567.96 166.46Q576.41 166.46 582.81 169.16Q589.22 171.87 593.37 177.15Q597.53 182.43 599.51 190.02Q601.49 197.61 600.83 207.38L600.83 207.38L552.78 207.77Q553.44 215.82 557.40 219.78L557.40 219.78Q562.02 224.67 569.28 224.67L569.28 224.67Q572.85 224.67 575.22 223.68Q577.60 222.69 579.12 221.17Q580.64 219.65 581.49 217.80Q582.35 215.96 582.88 214.24L582.88 214.24L601.36 218.20Q600.30 223.08 597.99 227.04Q595.68 231.00 591.79 233.91Q587.90 236.81 582.42 238.33Q576.94 239.85 569.42 239.85ZM553.31 196.68L553.31 196.68L581.43 196.42Q581.43 193.12 580.37 190.61L580.37 190.61Q578.66 186.52 575.36 184.61Q572.06 182.69 568.23 182.69L568.23 182.69Q563.61 182.69 560.11 185.20Q556.61 187.71 554.63 192.46L554.63 192.46Q553.84 194.31 553.31 196.68Z" fill="#E6EEF2"/>
+  </g>
+</svg>

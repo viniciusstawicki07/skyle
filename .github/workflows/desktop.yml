@@ -1,0 +1,141 @@
+# Instaladores do Skyle desktop: Windows (Inno Setup), macOS (.dmg) e Linux (AppImage).
+#
+# - Tag do projeto (vX.Y.Z, ou vX.Y.Z-sufixo para pré-release): gera os três instaladores e
+#   publica uma Release com eles, o resumo da seção do CHANGELOG e o SHA256SUMS.
+# - Pull request: gera os três para validar o build, sem publicar nada.
+# Nada é assinado aqui: a assinatura de código fica para a etapa de Publicação.
+name: Desktop
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docs/marca/**'
+      - 'scripts/empacotar_desktop.py'
+      - 'scripts/notas_da_release.py'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instaladores:
+    name: Instalador (${{ matrix.nome }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: windows
+            os: windows-latest
+          - nome: macos
+            os: macos-latest
+          - nome: linux
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versão
+        id: versao
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "valor=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "valor=$(python3 -c 'import tomllib;print(tomllib.load(open("backend/pyproject.toml","rb"))["project"]["version"])')-pr" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependências do sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # Os espelhos do Ubuntu às vezes recusam conexão: repete antes de falhar.
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgirepository-2.0-dev libcairo2-dev pkg-config \
+            gir1.2-gtk-3.0 gir1.2-webkit2-4.1 libfuse2t64
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          echo "APPIMAGETOOL=$PWD/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Inno Setup (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Interface
+        working-directory: frontend
+        run: npm ci
+
+      - name: Backend e PyInstaller
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "backend[desktop,empacotar]"
+          if [ "$RUNNER_OS" = "Linux" ]; then python -m pip install PyGObject pycairo; fi
+
+      - name: Empacotar
+        shell: bash
+        run: python scripts/empacotar_desktop.py --instalador --versao "${{ steps.versao.outputs.valor }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.nome }}
+          path: dist/instaladores/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: instaladores
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: instalador-*
+          path: dist/instaladores
+          merge-multiple: true
+
+      - name: SHA256SUMS e notas
+        run: |
+          cd dist/instaladores
+          sha256sum Skyle-* > SHA256SUMS
+          cat SHA256SUMS
+          cd ../..
+          python3 scripts/notas_da_release.py "$GITHUB_REF_NAME" > notas.md
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then pre="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" dist/instaladores/* \
+            --title "Skyle ${GITHUB_REF_NAME#v}" --notes-file notas.md $pre --verify-tag

@@ -1,0 +1,40 @@
+{
+  "name": "skyle-video",
+  "private": true,
+  "version": "1.0.0",
+  "license": "AGPL-3.0-or-later",
+  "description": "Vídeo de lançamento do Skyle (Remotion), com a interface real do app no modo demonstração. Projeto separado, fora do build e do instalador do app.",
+  "type": "module",
+  "scripts": {
+    "audio": "node scripts/gerar-audio.mjs",
+    "studio": "npm run audio && remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "normalizar": "node scripts/normalizar.mjs",
+    "render:teste": "npm run audio && remotion render src/index.ts Teste10sPT out/teste-10s-pt.mp4 && node scripts/normalizar.mjs out/teste-10s-pt.mp4",
+    "render:pt": "remotion render src/index.ts SkylePT out/skyle-pt.mp4 && node scripts/normalizar.mjs out/skyle-pt.mp4",
+    "render:en": "remotion render src/index.ts SkyleEN out/skyle-en.mp4 && node scripts/normalizar.mjs out/skyle-en.mp4",
+    "render:pt-vertical": "remotion render src/index.ts SkylePTVertical out/skyle-pt-vertical.mp4 && node scripts/normalizar.mjs out/skyle-pt-vertical.mp4",
+    "render:en-vertical": "remotion render src/index.ts SkyleENVertical out/skyle-en-vertical.mp4 && node scripts/normalizar.mjs out/skyle-en-vertical.mp4",
+    "render:tudo": "npm run audio && npm run render:pt && npm run render:en && npm run render:pt-vertical && npm run render:en-vertical && npm run render:gif-pt && npm run render:gif-en",
+    "render:gif-pt": "remotion render src/index.ts SkylePT out/ilhas-pt.gif --codec=gif --frames=570-989 --scale=0.36 --every-nth-frame=4",
+    "render:gif-en": "remotion render src/index.ts SkyleEN out/ilhas-en.gif --codec=gif --frames=570-989 --scale=0.36 --every-nth-frame=4"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2",
+    "@fontsource/bricolage-grotesque": "5.3.0",
+    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@formatjs/icu-messageformat-parser": "3.5.22",
+    "@remotion/cli": "4.0.547",
+    "intl-messageformat": "12.1.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}

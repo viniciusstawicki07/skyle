@@ -1,0 +1,280 @@
+/* Skyle — tokens de marca (fonte: docs/marca/tokens.json) */
+/* Fontes: o app embute as três (pacotes @fontsource, licença OFL), sem chamadas externas.
+   Fora do app, carregue-as pelo endereço `font.googleFontsUrl` do tokens.json. */
+
+:root {
+  /* Base */
+  --sk-ink: #10202C;
+  --sk-slate: #3E5160;
+  --sk-gray: #5E6F7C;
+  --sk-mist: #F3F7F9;
+  --sk-sky: #DDEFF4;
+  --sk-white: #FFFFFF;
+  --sk-border: #E2EAEE;
+
+  /* Marca */
+  --sk-turquoise: #2BB7A8;
+  --sk-turquoise-dark: #1E8F84;
+  --sk-turquoise-deep: #0F3F3A;
+  --sk-foam: #E3F5F2;
+  --sk-grass: #86CF6E;
+  --sk-grass-dark: #5FA94F;
+  --sk-stone-light: #AEB8C3;
+  --sk-stone-dark: #8E99A7;
+
+  /* Estados */
+  --sk-active: #2E9E5B;
+  --sk-warning: #D98A0B;
+  --sk-bug: #E5484D;
+  --sk-testing: #3B78E7;
+  --sk-stale: #8A97A3;
+  --sk-warning-bg: #FDF1DC;
+  --sk-bug-bg: #FDE7E7;
+  --sk-ok-bg: #E3F5EA;
+
+  /* Autores */
+  --sk-you: #1FA38F;
+  --sk-claude: #E0703F;
+  --sk-codex: #3B78E7;
+
+  /* Tipografia */
+  --sk-font-display: 'Bricolage Grotesque', sans-serif;
+  --sk-font-body: 'DM Sans', sans-serif;
+  --sk-font-mono: 'JetBrains Mono', monospace;
+
+  /* Raios */
+  --sk-radius-button: 12px;
+  --sk-radius-card: 16px;
+  --sk-radius-panel: 22px;
+  --sk-radius-section: 28px;
+
+  /* Sombras */
+  --sk-shadow-card: 0 2px 8px rgba(16, 32, 44, 0.06);
+  --sk-shadow-raised: 0 8px 22px rgba(16, 32, 44, 0.08);
+  --sk-shadow-hover: 0 10px 24px rgba(16, 32, 44, 0.10);
+
+  /* Movimento */
+  --sk-ease: cubic-bezier(.2, .8, .2, 1);
+  --sk-ease-exit: cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- Tema (fase 16): tokens semânticos. Fonte: `tema` no tokens.json. ----
+   O claro repete os valores de sempre; o escuro ("modo noite") vale com data-tema="escuro"
+   na raiz, aplicado antes da primeira pintura pelo script do index.html. */
+
+:root {
+  color-scheme: light;
+  /* Superfícies, texto e estados */
+  --sk-fundo: #F3F7F9;
+  --sk-superficie: #FFFFFF;
+  --sk-superficie-2: #F6F9FA;
+  --sk-superficie-3: #EEF3F5;
+  --sk-borda-suave: #E8EEF1;
+  --sk-borda: #E2EAEE;
+  --sk-borda-media: #DCE8EC;
+  --sk-borda-forte: #D5E0E5;
+  --sk-borda-tracejada: #C4D1D7;
+  --sk-grade: #EAF0F2;
+  --sk-eixo: #C4D1D7;
+  --sk-texto: #10202C;
+  --sk-texto-2: #3E5160;
+  --sk-texto-3: #5E6F7C;
+  --sk-link: #0E7C70;
+  --sk-link-hover: #095E55;
+  --sk-destaque-texto: #0B5F56;
+  --sk-destaque-forte: #0F3F3A;
+  --sk-foco: #1E8F84;
+  --sk-espuma: #E3F5F2;
+  --sk-espuma-forte: #DDF1EE;
+  --sk-ceu: #DDEFF4;
+  --sk-ceu-meio: #EEF7F9;
+  --sk-ceu-base: #F7FBFC;
+  --sk-aviso-texto: #8A5300;
+  --sk-aviso-fundo: #FDF1DC;
+  --sk-aviso-suave: #FFFBF2;
+  --sk-aviso-borda: #F3DDB0;
+  --sk-bug-texto: #B42328;
+  --sk-bug-fundo: #FDE7E7;
+  --sk-bug-suave: #FFF6F6;
+  --sk-bug-botao: #C9302F;
+  --sk-ok-texto: #1B6E3D;
+  --sk-ok-fundo: #E3F5EA;
+  --sk-ok-botao: #187A41;
+  --sk-teste-texto: #2357B5;
+  --sk-teste-fundo: #E8F0FE;
+  --sk-feature-texto: #5240C9;
+  --sk-feature-fundo: #EEEBFE;
+  --sk-claude-texto: #A3461C;
+  --sk-claude-fundo: #FCE9E0;
+  --sk-codex-texto: #2357B5;
+  --sk-codex-fundo: #E3ECFC;
+  --sk-voce-texto: #0B5F56;
+  --sk-voce-fundo: #E3F5F2;
+  --sk-inverso-fundo: #10202C;
+  --sk-inverso-suave: #2B3B47;
+  --sk-inverso-texto: #FFFFFF;
+  --sk-sobre-destaque: #FFFFFF;
+  --sk-painel-fundo: #0F3F3A;
+  --sk-painel-texto: #C9E9E3;
+
+  /* Gráficos */
+  --sk-grafico-entrada: #4C8DF6;
+  --sk-grafico-saida: #E0703F;
+  --sk-grafico-cache-criado: #8B7CF6;
+  --sk-grafico-cache-lido: #2BB7A8;
+  --sk-tempo-modelo: #1E8F84;
+  --sk-tempo-ferramenta: #3B78E7;
+  --sk-tempo-usuario: #D98A0B;
+  --sk-tempo-pausa: #AEB8C3;
+
+  /* Céu, ilhas e decoração */
+  --sk-estrelas: 0;
+  --sk-nuvem-1: #FFFFFF;
+  --sk-nuvem-2: #F1F7F9;
+  --sk-nuvem-3: #EDF5F8;
+  --sk-nuvem-4: #F4F9FA;
+  --sk-nuvem-opacidade: 1;
+  --sk-mapa-crista: #FFFFFF;
+  --sk-mapa-banco-1: #D3EAF0;
+  --sk-mapa-banco-2: #C8E3EB;
+  --sk-mapa-banco-3: #DCEFF3;
+  --sk-mapa-banco-4: #E8F4F7;
+  --sk-mapa-bruma: #FFFFFF;
+  --sk-cristal-1: #9FDCE6;
+  --sk-cristal-2: #C9EEF3;
+  --sk-cristal-3: #E4F7F9;
+  --sk-faceta-1: #E4F2F5;
+  --sk-faceta-2: #ECF6F8;
+  --sk-faceta-linha: #D3E8EC;
+  --sk-faceta-ponto: #A9DCE4;
+  /* Cores das ilhas: paleta calculada (frontend/src/componentes/IlhaPaleta.css), sem filtro. */
+  --sk-ilha-noite-brilho: 1;
+  --sk-ilha-noite-saturacao: 1;
+  --sk-ilha-luz: 0;
+  --sk-ilha-nuvem: #FFFFFF;
+  --sk-farol-brilho: 0.18;
+  --sk-farol-halo: 0;
+
+  /* Efeitos */
+  --sk-sombra-rgb: 16 32 44;
+  --sk-veu: rgba(16, 32, 44, 0.32);
+  --sk-vidro: rgba(255, 255, 255, 0.92);
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  /* Superfícies, texto e estados */
+  --sk-fundo: #0B1720;
+  --sk-superficie: #12212C;
+  --sk-superficie-2: #162836;
+  --sk-superficie-3: #1C3140;
+  --sk-borda-suave: #1E3241;
+  --sk-borda: #243A4A;
+  --sk-borda-media: #2A4253;
+  --sk-borda-forte: #334E60;
+  --sk-borda-tracejada: #4A6577;
+  --sk-grade: #1F3443;
+  --sk-eixo: #4A6577;
+  --sk-texto: #E6EEF2;
+  --sk-texto-2: #B7C6D0;
+  --sk-texto-3: #94A7B4;
+  --sk-link: #5ED3C4;
+  --sk-link-hover: #8FE4D9;
+  --sk-destaque-texto: #6FDCCE;
+  --sk-destaque-forte: #A4EAE0;
+  --sk-foco: #5ED3C4;
+  --sk-espuma: #123935;
+  --sk-espuma-forte: #174C46;
+  --sk-ceu: #081524;
+  --sk-ceu-meio: #0E2236;
+  --sk-ceu-base: #143049;
+  --sk-aviso-texto: #F2BD63;
+  --sk-aviso-fundo: #3A2A0F;
+  --sk-aviso-suave: #221B10;
+  --sk-aviso-borda: #5A4419;
+  --sk-bug-texto: #FF9A9C;
+  --sk-bug-fundo: #43191D;
+  --sk-bug-suave: #27161A;
+  --sk-bug-botao: #C9302F;
+  --sk-ok-texto: #79D9A0;
+  --sk-ok-fundo: #14372A;
+  --sk-ok-botao: #187A41;
+  --sk-teste-texto: #93B9FF;
+  --sk-teste-fundo: #1A2D52;
+  --sk-feature-texto: #BBAEFF;
+  --sk-feature-fundo: #2A2455;
+  --sk-claude-texto: #F7A27A;
+  --sk-claude-fundo: #3D2418;
+  --sk-codex-texto: #93B9FF;
+  --sk-codex-fundo: #1A2D52;
+  --sk-voce-texto: #6FDCCE;
+  --sk-voce-fundo: #123935;
+  --sk-inverso-fundo: #DCE6EC;
+  --sk-inverso-suave: #C2D0D8;
+  --sk-inverso-texto: #10202C;
+  --sk-sobre-destaque: #FFFFFF;
+  --sk-painel-fundo: #0F3F3A;
+  --sk-painel-texto: #C9E9E3;
+
+  /* Estados e autores */
+  --sk-active: #3FBF74;
+  --sk-warning: #E9A43A;
+  --sk-bug: #F2676C;
+  --sk-testing: #6097F2;
+  --sk-stale: #7E8D9A;
+  --sk-you: #2BC3AC;
+  --sk-claude: #EE8152;
+  --sk-codex: #6097F2;
+  --sk-turquoise: #2BB7A8;
+
+  /* Gráficos */
+  --sk-grafico-entrada: #4C8DF6;
+  --sk-grafico-saida: #E0703F;
+  --sk-grafico-cache-criado: #8B7CF6;
+  --sk-grafico-cache-lido: #00A294;
+  --sk-tempo-modelo: #00A294;
+  --sk-tempo-ferramenta: #4C8DF6;
+  --sk-tempo-usuario: #BF7C00;
+  --sk-tempo-pausa: #5E7182;
+
+  /* Céu, ilhas e decoração */
+  --sk-estrelas: 0.85;
+  --sk-nuvem-1: #22394D;
+  --sk-nuvem-2: #1C3245;
+  --sk-nuvem-3: #1A2F41;
+  --sk-nuvem-4: #203649;
+  --sk-nuvem-opacidade: 0.7;
+  --sk-mapa-crista: #5F7D96;
+  --sk-mapa-banco-1: #11283B;
+  --sk-mapa-banco-2: #0E2335;
+  --sk-mapa-banco-3: #152E43;
+  --sk-mapa-banco-4: #12293C;
+  --sk-mapa-bruma: #1B3449;
+  --sk-cristal-1: #3E8C99;
+  --sk-cristal-2: #2F6E7A;
+  --sk-cristal-3: #5BA9B4;
+  --sk-faceta-1: #112535;
+  --sk-faceta-2: #0F2131;
+  --sk-faceta-linha: #1C3A4C;
+  --sk-faceta-ponto: #3E8C99;
+  --sk-ilha-noite-brilho: 0.84;
+  --sk-ilha-noite-saturacao: 0.92;
+  --sk-ilha-luz: 1;
+  --sk-ilha-nuvem: #2A4255;
+  --sk-farol-brilho: 0.4;
+  --sk-farol-halo: 0.2;
+
+  /* Efeitos */
+  --sk-sombra-rgb: 0 0 0;
+  --sk-veu: rgba(2, 8, 12, 0.62);
+  --sk-vidro: rgba(18, 33, 44, 0.92);
+
+  /* Sombras */
+  --sk-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --sk-shadow-raised: 0 8px 22px rgba(0, 0, 0, 0.4);
+  --sk-shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.46);
+}

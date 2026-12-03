@@ -1,0 +1,57 @@
+name: Agent test report
+description: Tell us how Skyle worked with an MCP agent other than Claude Code or Codex. / Conte como o Skyle funcionou com um agente MCP que não seja o Claude Code nem o Codex.
+labels: [agent-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. A short report that everything works is useful too.
+        Obrigado por testar. Um relato curto dizendo que tudo funciona também ajuda.
+  - type: input
+    id: agente
+    attributes:
+      label: Agent and version / Agente e versão
+      placeholder: Cursor 1.x, Gemini CLI 0.x, OpenCode…
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Operating system and Skyle version / Sistema operacional e versão do Skyle
+    validations:
+      required: true
+  - type: textarea
+    id: configuracao
+    attributes:
+      label: MCP configuration / Configuração do MCP
+      description: How you added the server. Replace the token with `${SKYLE_TOKEN}`. / Como você adicionou o servidor. Troque o token por `${SKYLE_TOKEN}`.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: ferramentas
+    attributes:
+      label: Tools that worked / Ferramentas que funcionaram
+      options:
+        - label: skyle_start
+        - label: skyle_passo
+        - label: skyle_done
+        - label: next_bug
+        - label: skyle_card
+        - label: skyle_anexo
+        - label: add_card
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: Overall result / Resultado geral
+      options:
+        - Works / Funciona
+        - Works with workarounds / Funciona com ajustes
+        - Does not work / Não funciona
+    validations:
+      required: true
+  - type: textarea
+    id: detalhes
+    attributes:
+      label: Details / Detalhes
+      description: Errors, differences in behavior or workarounds. / Erros, diferenças de comportamento ou ajustes necessários.

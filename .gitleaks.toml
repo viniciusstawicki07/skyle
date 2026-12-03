@@ -1,0 +1,12 @@
+# Configuração do gitleaks (busca de segredos no CI). Usa as regras padrão e libera só os
+# tokens fictícios dos testes, que imitam o formato do GitHub e do GitLab de propósito.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Tokens fictícios dos testes"
+regexes = [
+  '''ghp_teste123456''',
+  '''ghp_tokenDeTesteMuitoSecreto1234''',
+  '''glpat-outroTokenDeTesteSecreto9876''',
+]

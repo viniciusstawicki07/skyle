@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="../docs/marca/skyle-mark.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>skyle</title>
+    <!-- Tema antes da primeira pintura (fase 16): mesma chave e regra de src/util/tema.ts. -->
+    <script>
+      try {
+        var p = localStorage.getItem('skyle.tema')
+        var escuro = p === 'escuro' || (p !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro'
+      } catch (e) {
+        document.documentElement.dataset.tema = 'claro'
+      }
+      // Chave Animações (fase 24): mesma chave de src/util/animacoes.ts.
+      try {
+        if (localStorage.getItem('skyle.animacoes') === 'desligadas') document.documentElement.dataset.animacoes = 'desligadas'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

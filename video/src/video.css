@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Ajustes do app só dentro do vídeo: some o controle do modo demonstração (os dados
+   continuam fictícios) e o anel de foco que o navegador deixa no conteúdo. */
+.app-real .demo-controle__estado,
+.app-real .demo-controle__botao { display: none !important; }
+.app-real :focus,
+.app-real :focus-visible { outline: none !important; }
+.app-real { cursor: default; }
+html, body { margin: 0; background: #050D16; }
+/* Transições CSS dependem do relógio do navegador: no vídeo, cada quadro sai pronto. */
+.app-real *,
+.app-real *::before,
+.app-real *::after { transition: none !important; }

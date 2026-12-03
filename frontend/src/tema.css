@@ -1,0 +1,137 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Modo noite (fase 16). Não é inverter cores: é o Skyle à noite, com a mesma identidade.
+   As cores vêm dos tokens de docs/marca/tokens.css; no claro elas repetem os valores
+   originais, então as regras abaixo não mudam nada de dia. O tema é escolhido em
+   Configurações › Aparência e aplicado antes da primeira pintura (script do index.html). */
+
+/* Troca de tema seca (ver aplicarTema em src/util/tema.ts). */
+:root[data-tema-trocando] *,
+:root[data-tema-trocando] *::before,
+:root[data-tema-trocando] *::after {
+  transition: none !important;
+}
+
+/* ---------- Céu da home ---------- */
+
+/* Estrelas fixas e discretas: nada pisca nem se mexe, com ou sem "reduzir movimento". */
+.mapa__estrelas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--sk-estrelas);
+  fill: #FFFFFF;
+}
+
+.mapa__estrelas circle:nth-child(3n) { fill-opacity: 0.55; }
+.mapa__estrelas circle:nth-child(3n + 1) { fill-opacity: 0.8; }
+
+.mapa__crista { stroke: var(--sk-mapa-crista); }
+.mapa__banco--1 { fill: var(--sk-mapa-banco-1); }
+.mapa__banco--2 { fill: var(--sk-mapa-banco-2); }
+.mapa__banco--3 { fill: var(--sk-mapa-banco-3); }
+.mapa__banco--4 { fill: var(--sk-mapa-banco-4); }
+.mapa__bruma { fill: var(--sk-mapa-bruma); }
+
+/* Nuvens low poly: brancas de dia, escuras e translúcidas à noite. */
+.nuvem { fill-opacity: var(--sk-nuvem-opacidade); }
+.nuvem__face--1 { fill: var(--sk-nuvem-1); }
+.nuvem__face--2 { fill: var(--sk-nuvem-2); }
+.nuvem__face--3 { fill: var(--sk-nuvem-3); }
+.nuvem__face--4 { fill: var(--sk-nuvem-4); }
+
+.cristal__face--1 { fill: var(--sk-cristal-1); }
+.cristal__face--2 { fill: var(--sk-cristal-2); }
+.cristal__face--3 { fill: var(--sk-cristal-3); }
+
+/* ---------- Ilhas ---------- */
+
+/* Iluminação suave: topo mais claro e base em sombra (só à noite, --sk-ilha-luz = 1). */
+.ilha__luz { opacity: var(--sk-ilha-luz); }
+/* O farol de bug brilha mais à noite: halo maior e núcleo mais forte. */
+.ilha__farol-brilho { opacity: var(--sk-farol-brilho); }
+.ilha__farol-halo { opacity: var(--sk-farol-halo); }
+.ilha__nuvens { fill-opacity: var(--sk-nuvem-opacidade); }
+.ilha__nuvens ellipse { fill: var(--sk-ilha-nuvem); }
+
+/* ---------- Facetas decorativas (só à noite) ---------- */
+
+:root[data-tema='escuro'] :is(.lateral__facetas, .principal__facetas) polygon:nth-of-type(odd) {
+  fill: var(--sk-faceta-1);
+}
+:root[data-tema='escuro'] :is(.lateral__facetas, .principal__facetas) polygon:nth-of-type(even) {
+  fill: var(--sk-faceta-2);
+}
+:root[data-tema='escuro'] :is(.lateral__facetas, .principal__facetas) polyline { stroke: var(--sk-faceta-linha); }
+:root[data-tema='escuro'] :is(.lateral__facetas, .principal__facetas) circle { fill: var(--sk-faceta-ponto); }
+
+/* ---------- Prints dos bugs ---------- */
+
+/* Os prints colados nunca são invertidos nem escurecidos: sem filtro e sobre fundo
+   claro, para que uma captura com transparência apareça como foi feita. */
+.anexo img {
+  filter: none;
+  background: #FFFFFF;
+  color-scheme: light;
+}
+
+/* ---------- Configurações › Aparência ---------- */
+
+.aparencia { margin: 0; padding: 20px; min-width: 0; display: grid; gap: 28px; }
+.aparencia__secao { min-width: 0; }
+.aparencia__secao .titulo-secao { margin: 0; }
+.aparencia__ajuda { margin: 6px 0 14px; }
+.aparencia__opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) {
+  .aparencia { padding: 16px; }
+  .aparencia__opcoes { grid-template-columns: 1fr; }
+}
+
+.aparencia__opcao {
+  position: relative;
+  min-width: 0;
+  min-height: 72px;
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--sk-borda);
+  border-radius: var(--sk-radius-card);
+  background: var(--sk-superficie);
+  color: var(--sk-texto);
+  cursor: pointer;
+  transition: border-color 180ms var(--sk-ease), box-shadow 180ms var(--sk-ease);
+}
+
+.aparencia__opcao:hover { border-color: var(--sk-borda-tracejada); }
+.aparencia__opcao:has(input:checked) { border-color: var(--sk-foco); box-shadow: inset 0 0 0 1px var(--sk-foco); background: var(--sk-espuma); }
+.aparencia__opcao:has(input:focus-visible) { outline: 2px solid var(--sk-foco); outline-offset: 2px; }
+.aparencia__opcao input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* A amostra mostra cada tema como ele é, qualquer que seja o tema em uso:
+   céu do dia (#DDEFF4 → #F3F7F9) e céu da noite (#081524 → #143049), dos tokens. */
+.aparencia__amostra {
+  height: 64px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-borda);
+  background: linear-gradient(180deg, #DDEFF4, #F3F7F9);
+}
+.aparencia__opcao--escuro .aparencia__amostra {
+  background:
+    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 22%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 48%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.5px),
+    linear-gradient(180deg, #081524, #143049);
+}
+.aparencia__opcao--sistema .aparencia__amostra {
+  background:
+    linear-gradient(135deg, transparent 50%, #0E2236 50%),
+    linear-gradient(180deg, #DDEFF4, #F3F7F9);
+}
+
+.aparencia__nome { font-weight: 700; font-size: 14px; }
+.aparencia__descricao { font-size: 13px; color: var(--sk-texto-2); }
+
+/* Mantém os popups nativos no tema da interface, inclusive no Windows. */
+select { color-scheme: light; background-color: var(--sk-superficie); color: var(--sk-texto); }
+:root[data-tema='escuro'] select { color-scheme: dark; }
+select :is(option, optgroup) { background-color: var(--sk-superficie); color: var(--sk-texto); }

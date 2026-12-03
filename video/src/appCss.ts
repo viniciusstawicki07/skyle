@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// CSS e fontes do app, na mesma ordem do frontend/src/main.tsx.
+import '@fontsource/bricolage-grotesque/latin-600.css'
+import '@fontsource/bricolage-grotesque/latin-700.css'
+import '@fontsource/bricolage-grotesque/latin-800.css'
+import '@fontsource/dm-sans/latin-400.css'
+import '@fontsource/dm-sans/latin-500.css'
+import '@fontsource/dm-sans/latin-600.css'
+import '@fontsource/dm-sans/latin-700.css'
+import '@fontsource/jetbrains-mono/latin-500.css'
+import '../../docs/marca/tokens.css'
+import '../../frontend/src/styles.css'
+import '../../frontend/src/acabamento.css'
+import '../../frontend/src/conforto.css'
+import '../../frontend/src/tema.css'
+import './video.css'
