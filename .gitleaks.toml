@@ -5,8 +5,9 @@ useDefault = true
 
 [allowlist]
 description = "Tokens fictícios dos testes"
+# Comparado com o trecho que a regra captura (às vezes só o começo do token).
 regexes = [
   '''ghp_teste123456''',
-  '''ghp_tokenDeTesteMuitoSecreto1234''',
-  '''glpat-outroTokenDeTesteSecreto9876''',
+  '''ghp_tokenDeTeste''',
+  '''glpat-outroTokenDeTeste''',
 ]
