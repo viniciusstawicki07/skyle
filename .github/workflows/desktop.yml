@@ -3,7 +3,9 @@
 # - Tag do projeto (vX.Y.Z, ou vX.Y.Z-sufixo para pré-release): gera os três instaladores e
 #   publica uma Release com eles, o resumo da seção do CHANGELOG e o SHA256SUMS.
 # - Pull request: gera os três para validar o build, sem publicar nada.
-# Nada é assinado aqui: a assinatura de código fica para a etapa de Publicação.
+# - Assinatura (Windows): com a variável do repositório SIGNPATH_ATIVO = true, numa tag, o
+#   Skyle.exe e o instalador são assinados pela SignPath Foundation antes da Release (veja
+#   CODE_SIGNING.md). Sem a variável, nada é assinado e o build segue como antes.
 name: Desktop
 
 on:
@@ -96,9 +98,76 @@ jobs:
           python -m pip install -e "backend[desktop,empacotar]"
           if [ "$RUNNER_OS" = "Linux" ]; then python -m pip install PyGObject pycairo; fi
 
+      - name: Assinar nesta execução?
+        id: assinar
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" && "${{ vars.SIGNPATH_ATIVO }}" == "true" && "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "sim=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sim=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Empacotar
+        if: steps.assinar.outputs.sim != 'true'
         shell: bash
         run: python scripts/empacotar_desktop.py --instalador --versao "${{ steps.versao.outputs.valor }}"
+
+      # ---- Windows assinado (SignPath Foundation): executável, depois instalador ----
+      - name: Empacotar o executável
+        if: steps.assinar.outputs.sim == 'true'
+        shell: bash
+        run: python scripts/empacotar_desktop.py --versao "${{ steps.versao.outputs.valor }}"
+
+      - name: Enviar o executável para assinar
+        if: steps.assinar.outputs.sim == 'true'
+        id: exe-sem-assinatura
+        uses: actions/upload-artifact@v4
+        with:
+          name: skyle-exe-sem-assinatura
+          path: dist/desktop/Skyle/Skyle.exe
+          if-no-files-found: error
+
+      # Confira a versão atual da action na documentação da SignPath ao ligar a assinatura.
+      - name: Assinar o executável
+        if: steps.assinar.outputs.sim == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: executavel
+          github-artifact-id: ${{ steps.exe-sem-assinatura.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/desktop/Skyle
+
+      - name: Empacotar o instalador com o executável assinado
+        if: steps.assinar.outputs.sim == 'true'
+        shell: bash
+        run: python scripts/empacotar_desktop.py --so-instalador --versao "${{ steps.versao.outputs.valor }}"
+
+      - name: Enviar o instalador para assinar
+        if: steps.assinar.outputs.sim == 'true'
+        id: instalador-sem-assinatura
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-windows-sem-assinatura
+          path: dist/instaladores/*
+          if-no-files-found: error
+
+      - name: Assinar o instalador
+        if: steps.assinar.outputs.sim == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: instalador
+          github-artifact-id: ${{ steps.instalador-sem-assinatura.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/instaladores
 
       - uses: actions/upload-artifact@v4
         with:
@@ -130,6 +199,14 @@ jobs:
           cat SHA256SUMS
           cd ../..
           python3 scripts/notas_da_release.py "$GITHUB_REF_NAME" > notas.md
+          if [ "${{ vars.SIGNPATH_ATIVO }}" = "true" ]; then
+            {
+              echo
+              echo "---"
+              echo
+              echo "Windows: free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org)."
+            } >> notas.md
+          fi
 
       - name: Publicar
         env:

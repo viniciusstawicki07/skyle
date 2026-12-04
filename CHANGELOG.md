@@ -6,6 +6,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+### Added
+
+- Preparação para a assinatura de código gratuita da SignPath Foundation: `CODE_SIGNING.md` com a política, crédito no README e nas notas da release, e etapas no `desktop.yml` que assinam o `Skyle.exe` antes de empacotar e depois o instalador. Elas só rodam numa tag com a variável `SIGNPATH_ATIVO = true`; sem ela, o build segue sem assinatura. `scripts/empacotar_desktop.py --so-instalador` gera o instalador a partir do executável já assinado.
+
 ## [1.7.0] - 2026-12-03
 
 ### Added

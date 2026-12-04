@@ -53,7 +53,9 @@ As capturas usam projetos fictícios do modo demonstração.
 
 **App desktop (recomendado).** Baixe o instalador do seu sistema em [Releases](https://github.com/viniciusstawicki07/skyle/releases): Windows (`.exe`, instalação por usuário, sem administrador), macOS (`.dmg`) ou Linux (AppImage). Os dados ficam numa pasta separada e são mantidos ao atualizar ou desinstalar. Veja o [guia do desktop](docs/guia/desktop.md).
 
-Os instaladores ainda não têm assinatura de código, então o sistema ou um antivírus pode avisar na primeira abertura. Cada release traz o `SHA256SUMS` para você conferir o download.
+Cada release traz o `SHA256SUMS` para você conferir o download.
+
+**Assinatura de código.** As versões para Windows vão usar a assinatura de código gratuita fornecida pela [SignPath.io](https://signpath.io), com certificado da [SignPath Foundation](https://signpath.org); o pedido está em análise, e a política está no [CODE_SIGNING.md](CODE_SIGNING.md). Enquanto uma release não disser que está assinada, o sistema ou um antivírus pode avisar na primeira abertura.
 
 **Docker.** No Windows, no macOS ou no Linux:
 

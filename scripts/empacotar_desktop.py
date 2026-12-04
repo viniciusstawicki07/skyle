@@ -49,8 +49,16 @@ def main() -> int:
     )
     leitor.add_argument("--instalador", action="store_true", help="gera também o instalador")
     leitor.add_argument("--versao", default=None, help="versão no nome do instalador")
+    leitor.add_argument(
+        "--so-instalador",
+        action="store_true",
+        help="só gera o instalador a partir do dist/desktop que já existe "
+        "(ex.: depois de assinar o executável)",
+    )
     opcoes = leitor.parse_args()
     versao = opcoes.versao or _versao_do_projeto()
+    if opcoes.so_instalador:
+        return _so_instalador(versao)
 
     if not opcoes.sem_interface:
         npm = shutil.which("npm") or shutil.which("npm.cmd")
@@ -103,6 +111,27 @@ def main() -> int:
         else:
             final = _appimage(versao)
         print(f"ok {final}")
+    return 0
+
+
+def _so_instalador(versao: str) -> int:
+    """Instalador a partir do executável já gerado (assinado no CI antes de empacotar)."""
+    if not (SAIDA / "Skyle").is_dir():
+        print("erro: dist/desktop/Skyle não existe; rode antes sem --so-instalador",
+              file=sys.stderr)
+        return 1
+    sys.path.insert(0, str(BACKEND))
+    from skyle.desktop.icone import gravar_ico  # pylint: disable=import-outside-toplevel
+
+    icone = gravar_ico(TRABALHO / "skyle.ico")
+    INSTALADORES.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        final = _instalador_windows(versao, icone)
+    elif sys.platform == "darwin":
+        final = _dmg(versao)
+    else:
+        final = _appimage(versao)
+    print(f"ok {final}")
     return 0
 
 
