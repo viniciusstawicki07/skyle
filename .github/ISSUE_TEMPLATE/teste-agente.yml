@@ -1,5 +1,5 @@
 name: Agent test report
-description: Tell us how Skyle worked with an MCP agent other than Claude Code or Codex. / Conte como o Skyle funcionou com um agente MCP que não seja o Claude Code nem o Codex.
+description: Tell us how Skyle worked with an MCP agent, including Antigravity. / Conte como o Skyle funcionou com um agente MCP, inclusive o Antigravity.
 labels: [agent-report]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: agente
     attributes:
       label: Agent and version / Agente e versão
-      placeholder: Cursor 1.x, Gemini CLI 0.x, OpenCode…
+      placeholder: Antigravity 1.x (model), Cursor 1.x, Gemini CLI 0.x, OpenCode…
     validations:
       required: true
   - type: input
@@ -24,7 +24,7 @@ body:
     id: configuracao
     attributes:
       label: MCP configuration / Configuração do MCP
-      description: How you added the server. Replace the token with `${SKYLE_TOKEN}`. / Como você adicionou o servidor. Troque o token por `${SKYLE_TOKEN}`.
+      description: How you added the server. Replace the token with `${SKYLE_TOKEN}`; never paste the real token. / Como você adicionou o servidor. Troque o token por `${SKYLE_TOKEN}`; nunca cole o token real.
       render: text
     validations:
       required: true
@@ -40,6 +40,17 @@ body:
         - label: skyle_card
         - label: skyle_anexo
         - label: add_card
+  - type: checkboxes
+    id: presenca
+    attributes:
+      label: Presence hooks (Claude Code, Codex and Antigravity only) / Hooks de presença (só Claude Code, Codex e Antigravity)
+      description: Leave blank if you did not install the hooks. / Deixe em branco se não instalou os hooks.
+      options:
+        - label: The agent shows as connected in Settings › Agents / O agente aparece conectado em Configurações › Agentes
+        - label: The card shows the tool and file while the agent works / O card mostra a ferramenta e o arquivo enquanto o agente trabalha
+        - label: The island shows sparks in the agent's color / A ilha mostra faíscas na cor do agente
+        - label: The agent's avatar and name appear on the card and in Activity / O avatar e o nome do agente aparecem no card e em Atividade
+        - label: The agent kept working normally with the hooks on (no blocked tools) / O agente continuou trabalhando normalmente com os hooks ligados (nenhuma ferramenta bloqueada)
   - type: dropdown
     id: resultado
     attributes:

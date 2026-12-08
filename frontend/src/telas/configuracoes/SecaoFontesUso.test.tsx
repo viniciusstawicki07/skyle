@@ -132,6 +132,10 @@ describe('Fontes de uso', () => {
     expect(within(codex).queryByRole('button', { name: 'Reimportar' })).not.toBeInTheDocument()
     const memoria = screen.getByRole('article', { name: 'ai-memory' })
     expect(within(memoria).getByText(/os tokens ficam indisponíveis/)).toBeInTheDocument()
+    const antigravity = screen.getByRole('article', { name: 'Antigravity' })
+    expect(within(antigravity).getByText('indisponível')).toBeInTheDocument()
+    expect(within(antigravity).getByText(/não traz o modelo nem a pasta de trabalho/)).toBeInTheDocument()
+    expect(within(antigravity).queryByRole('button', { name: 'Reimportar' })).not.toBeInTheDocument()
 
     const tabela = screen.getByRole('table', { name: 'Últimos 7 dias, por agente' })
     expect(within(tabela).getByText('4 chamadas · tokens indisponíveis')).toBeInTheDocument()

@@ -301,6 +301,9 @@
 
 .presenca-orbita__trajetoria--codex .presenca-orbita__satelite { background: var(--sk-codex); }
 
+.presenca-orbita__trajetoria--antigravity { animation-duration: 29s; }
+.presenca-orbita__trajetoria--antigravity .presenca-orbita__satelite { background: var(--sk-antigravity); }
+
 @keyframes skyle-orbita {
   to { transform: rotate(360deg); }
 }
@@ -323,8 +326,10 @@
 
 .presenca-orbita__marcador--claude { left: -4px; top: 25%; }
 .presenca-orbita__marcador--codex { right: -4px; top: 59%; }
+.presenca-orbita__marcador--antigravity { left: 50%; bottom: -6px; transform: translateX(-50%); }
 .presenca-orbita__marcador--claude.presenca-orbita__marcador--ativa { border-color: var(--sk-claude); }
 .presenca-orbita__marcador--codex.presenca-orbita__marcador--ativa { border-color: var(--sk-codex); }
+.presenca-orbita__marcador--antigravity.presenca-orbita__marcador--ativa { border-color: var(--sk-antigravity); }
 .presenca-orbita__marcador--parada { color: var(--sk-texto-2); }
 
 .presenca-orbita__ponto,
@@ -340,6 +345,8 @@
 .kanban-card__presenca--claude .kanban-card__presenca-ponto { color: var(--sk-claude); }
 .presenca-orbita__marcador--codex .presenca-orbita__ponto,
 .kanban-card__presenca--codex .kanban-card__presenca-ponto { color: var(--sk-codex); }
+.presenca-orbita__marcador--antigravity .presenca-orbita__ponto,
+.kanban-card__presenca--antigravity .kanban-card__presenca-ponto { color: var(--sk-antigravity); }
 .presenca-orbita__marcador--parada .presenca-orbita__ponto,
 .kanban-card__presenca--parada .kanban-card__presenca-ponto { color: var(--sk-texto-2); }
 
@@ -363,6 +370,7 @@
 .kanban-card__presenca--ativa { color: var(--sk-texto); }
 .kanban-card__presenca--claude.kanban-card__presenca--ativa .kanban-card__presenca-ponto { background: var(--sk-claude); }
 .kanban-card__presenca--codex.kanban-card__presenca--ativa .kanban-card__presenca-ponto { background: var(--sk-codex); }
+.kanban-card__presenca--antigravity.kanban-card__presenca--ativa .kanban-card__presenca-ponto { background: var(--sk-antigravity); }
 .kanban-card__presenca strong { font-size: 11px; }
 .kanban-card__presenca time { color: var(--sk-texto-2); }
 .kanban-card__presenca-detalhe { overflow-wrap: anywhere; }
@@ -1181,6 +1189,7 @@ button.lista-barras__item:hover { background: var(--sk-fundo); }
 .etiqueta-agente { font-size: 12px; font-weight: 700; }
 .etiqueta-agente--claude { color: var(--sk-claude-texto); }
 .etiqueta-agente--codex { color: var(--sk-codex-texto); }
+.etiqueta-agente--antigravity { color: var(--sk-antigravity-texto); }
 
 .benchmark { display: flex; flex-direction: column; gap: 12px; }
 .benchmark__metrica { display: flex; flex-direction: column; gap: 4px; }
@@ -1192,6 +1201,7 @@ button.lista-barras__item:hover { background: var(--sk-fundo); }
 .benchmark__nota { color: var(--sk-texto-3); }
 .benchmark__barra--claude { background: var(--sk-claude); }
 .benchmark__barra--codex { background: var(--sk-codex); }
+.benchmark__barra--antigravity { background: var(--sk-antigravity); }
 
 .tokens-por-tipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 14px; margin: 0; }
 .tokens-por-tipo dt { color: var(--sk-texto-3); font-size: 12px; font-weight: 600; }

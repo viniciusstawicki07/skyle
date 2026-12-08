@@ -31,7 +31,7 @@ O trailer completo (58 s, com som) está em [MP4, horizontal](https://github.com
 | Mapa de projetos | As ilhas crescem com o progresso do marco, ficam paradas quando o projeto para e acendem um farol quando há bug aberto |
 | Kanban e bugs | Quatro colunas, checklists, severidade, passos para reproduzir e capturas de tela; só você conclui um card |
 | Fila de revisão | Os cards em testes de todos os projetos, com os passos de teste do agente, a linha do CHANGELOG e o commit ligado |
-| Agentes MCP | Claude Code e Codex foram testados; outros clientes MCP podem ser registrados pelo nome |
+| Agentes MCP | Claude Code e Codex foram testados; o Antigravity (Google) vem pronto, com hooks de presença; outros clientes MCP podem ser registrados pelo nome |
 | Presença ao vivo | Hooks opcionais mostram qual agente está trabalhando, em qual card e com qual ferramenta |
 | Git e CHANGELOG | Versões, tags e commits locais e verificação do CHANGELOG; cite `#12` num commit para ligá-lo ao card 12, ou `SK-12` com prefixo dos cards |
 | Uso e tempo | Tokens por tipo, custo equivalente em API, tempo de modelo e de ferramentas, espera e pausas |

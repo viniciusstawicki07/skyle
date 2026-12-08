@@ -89,6 +89,7 @@ class Ator(StrEnum):
     VOCE = "voce"
     CLAUDE = "claude"
     CODEX = "codex"
+    ANTIGRAVITY = "antigravity"
     SISTEMA = "sistema"
 
     @classmethod

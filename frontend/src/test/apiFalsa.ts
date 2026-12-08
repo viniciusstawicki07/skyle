@@ -885,6 +885,7 @@ export function instalarApiFalsa(dados: Dados = {}) {
           agentes: [
             { agente: 'claude', mcp_em: null, hooks_em: null },
             { agente: 'codex', mcp_em: null, hooks_em: null },
+            { agente: 'antigravity', mcp_em: null, hooks_em: null },
           ],
         },
       )

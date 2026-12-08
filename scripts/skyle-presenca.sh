@@ -3,7 +3,18 @@
 # Hook POSIX: stdin é somente corpo HTTP, nunca código ou argumento de shell.
 LC_ALL=C
 export LC_ALL
-case "${1-}" in claude|codex) agente=$1 ;; *) exit 0 ;; esac
+case "${1-}" in claude|codex|antigravity) agente=$1 ;; *) exit 0 ;; esac
+# O Antigravity lê a resposta do hook em stdout: o PreToolUse e o Stop pedem `decision`.
+# "allow" devolve a decisão à política padrão; nada é aprovado nem bloqueado aqui.
+# O evento vem da configuração (segundo argumento), nunca do stdin.
+if [ "$agente" = antigravity ]; then
+  case "${2-}" in
+    PreToolUse|Stop) printf '%s
+' '{"decision":"allow"}' ;;
+    *) printf '%s
+' '{}' ;;
+  esac
+fi
 token=${SKYLE_TOKEN-}
 case "$token" in ''|*[![:graph:]]*) exit 0 ;; esac
 porta=${SKYLE_PRESENCA_PORTA-8420}

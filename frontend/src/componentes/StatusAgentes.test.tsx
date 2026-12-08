@@ -70,17 +70,18 @@ describe('Bolinhas de conexão dos agentes', () => {
     render(<App />)
 
     const lista = await screen.findByRole('list', { name: 'Conexão dos agentes' })
-    expect(await within(lista).findAllByText('MCP e hooks nunca conectados')).toHaveLength(2)
-    expect(within(lista).getAllByRole('img', { name: 'nunca conectado' })).toHaveLength(2)
+    expect(await within(lista).findAllByText('MCP e hooks nunca conectados')).toHaveLength(3)
+    expect(within(lista).getAllByRole('img', { name: 'nunca conectado' })).toHaveLength(3)
+    expect(within(lista).getByText('Antigravity')).toBeInTheDocument()
   })
 
-  it('aparece também em Conectar Claude Code e Codex, nas configurações do Skyle', async () => {
+  it('aparece também em Conectar Claude Code, Codex e Antigravity, nas configurações do Skyle', async () => {
     const projeto = umProjeto()
     instalarApiFalsa({ projetos: [projeto], resumos: [umResumo(projeto)] })
     entrarEm('/configuracoes/agentes')
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Conectar Claude Code e Codex' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Conectar Claude Code, Codex e Antigravity' })).toBeInTheDocument()
     expect(screen.getAllByRole('list', { name: 'Conexão dos agentes' })).toHaveLength(2)
   })
 

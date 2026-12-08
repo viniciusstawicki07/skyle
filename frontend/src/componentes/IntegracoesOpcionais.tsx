@@ -30,6 +30,12 @@ export function IntegracoesOpcionais() {
   </section>
 }
 
+function capacidades(agente: AgenteCadastrado): string {
+  if (agente.presenca && agente.uso) return t("componentes.integracoesOpcionais.mcpPresencaEUso.texto")
+  if (agente.presenca) return t("componentes.integracoesOpcionais.mcpEPresencaUsoIndisponivel.texto")
+  return t("componentes.integracoesOpcionais.mcpPresencaEUsoIndisponiveis.texto")
+}
+
 export function CadastroAgentes() {
   const [agentes, atualizar] = useRecurso('cadastro-agentes', buscarAgentes)
   const [nome, setNome] = useState('')
@@ -49,7 +55,7 @@ export function CadastroAgentes() {
     <h3 className="titulo-secao">{t("componentes.integracoesOpcionais.agentesPeloMcp.texto")}</h3>
     <p className="texto-apoio">{t("componentes.integracoesOpcionais.todosOsAgentesCadastradosPodemAtualizarCardsPeloMcp.texto")}</p>
     {agentes.estado === 'pronto' && <ul>{agentes.dados.map((agente) => <li key={agente.id}>
-      {agente.nome} · <code>{agente.id}</code> · {agente.presenca && agente.uso ? t("componentes.integracoesOpcionais.mcpPresencaEUso.texto") : t("componentes.integracoesOpcionais.mcpPresencaEUsoIndisponiveis.texto")}
+      {agente.nome} · <code>{agente.id}</code> · {capacidades(agente)}
     </li>)}</ul>}
     {agentes.estado === 'erro' && <p role="alert">{t("componentes.integracoesOpcionais.naoFoiPossivelLerOsAgentes.texto")}</p>}
     <form onSubmit={(e) => void salvar(e)} className="formulario">

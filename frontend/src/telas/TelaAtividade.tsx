@@ -24,7 +24,7 @@ interface TelaAtividadeProps {
 }
 
 const LIMITE = 30
-const ATORES: Ator[] = ['voce', 'claude', 'codex', 'sistema']
+const ATORES: Ator[] = ['voce', 'claude', 'codex', 'antigravity', 'sistema']
 const TIPOS = mensagensDinamicas(() => ([
   ['card_criado', t("atividade.cardCriado.texto")],
   ['card_movido', t("atividade.cardMovido.texto")],

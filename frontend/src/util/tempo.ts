@@ -38,6 +38,7 @@ const NOME_AUTOR: Record<string, string> = mensagensDinamicas(() => ({
   voce: t("comum.tempo.voce.texto"),
   claude: t("comum.claude.texto"),
   codex: t("comum.codex.texto"),
+  antigravity: t("comum.antigravity.texto"),
   sistema: t("comum.skyle.texto"),
 }))
 

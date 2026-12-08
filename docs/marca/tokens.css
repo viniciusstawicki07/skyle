@@ -36,6 +36,7 @@
   --sk-you: #1FA38F;
   --sk-claude: #E0703F;
   --sk-codex: #3B78E7;
+  --sk-antigravity: #6A58E0;
 
   /* Tipografia */
   --sk-font-display: 'Bricolage Grotesque', sans-serif;
@@ -112,6 +113,8 @@
   --sk-claude-fundo: #FCE9E0;
   --sk-codex-texto: #2357B5;
   --sk-codex-fundo: #E3ECFC;
+  --sk-antigravity-texto: #5240C9;
+  --sk-antigravity-fundo: #EEEBFE;
   --sk-voce-texto: #0B5F56;
   --sk-voce-fundo: #E3F5F2;
   --sk-inverso-fundo: #10202C;
@@ -211,6 +214,8 @@
   --sk-claude-fundo: #3D2418;
   --sk-codex-texto: #93B9FF;
   --sk-codex-fundo: #1A2D52;
+  --sk-antigravity-texto: #BBAEFF;
+  --sk-antigravity-fundo: #2A2455;
   --sk-voce-texto: #6FDCCE;
   --sk-voce-fundo: #123935;
   --sk-inverso-fundo: #DCE6EC;
@@ -229,6 +234,7 @@
   --sk-you: #2BC3AC;
   --sk-claude: #EE8152;
   --sk-codex: #6097F2;
+  --sk-antigravity: #8B7CF6;
   --sk-turquoise: #2BB7A8;
 
   /* Gráficos */

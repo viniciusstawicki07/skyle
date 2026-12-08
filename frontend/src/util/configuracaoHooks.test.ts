@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import { caminhoHookValido, configuracoesHooks, linhaCodex } from './configuracaoHooks.ts'
+import { caminhoHookValido, configuracaoMcpAntigravity, configuracoesHooks, linhaAntigravity, linhaCodex } from './configuracaoHooks.ts'
 
 type Hook = { command: string; args?: string[]; commandWindows?: string; timeout: number; async?: boolean }
 type Config = { hooks: Record<string, { hooks: Hook[] }[]> }
@@ -12,13 +12,19 @@ describe('configurações globais de presença', () => {
     const caminho = "/home/user/Projetos com espaço ' $/skyle-presenca.sh"
     expect(caminhoHookValido(caminho)).toBe(true)
     expect(caminhoHookValido('/tmp/linha\nnova/skyle-presenca.sh')).toBe(false)
-    const dados = configuracoesHooks(caminho)
+    const { antigravity, ...dados } = configuracoesHooks(caminho)
     for (const [agente, json] of Object.entries(dados)) {
       const hook = (JSON.parse(json) as Config).hooks.PostToolUse[0].hooks[0]
       expect(hook.command).toBe(`/bin/sh '/home/user/Projetos com espaço '"'"' $/skyle-presenca.sh' ${agente}`)
       expect(hook.commandWindows).toBeUndefined()
       expect(hook.timeout).toBe(1)
     }
+    const grupo = (JSON.parse(antigravity) as Record<string, Record<string, unknown[]>>)['skyle-presenca']
+    expect(grupo.Stop[0]).toEqual({
+      type: 'command',
+      command: `/bin/sh '/home/user/Projetos com espaço '"'"' $/skyle-presenca.sh' antigravity Stop`,
+      timeout: 5,
+    })
   })
   it('gera trechos JSON para merge com timeout de um segundo e sem token ou execução em background', () => {
     const configuracoes = configuracoesHooks(CAMINHO)
@@ -70,5 +76,22 @@ describe('configurações globais de presença', () => {
     for (const perigoso of ['&', '%', '$', '`', '"', '|', '<', '>', '^', '!']) {
       expect(caminhoHookValido(`C:\\Projetos\\Skyle ${perigoso} x\\scripts\\skyle-presenca.ps1`)).toBe(false)
     }
+  })
+
+  it('Antigravity: grupo próprio, quatro eventos, matcher só nos de ferramenta e evento no fim da linha', () => {
+    const grupo = (JSON.parse(configuracoesHooks(CAMINHO).antigravity) as Record<string, Record<string, Array<Record<string, unknown>>>>)['skyle-presenca']
+    expect(Object.keys(grupo)).toEqual(['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop'])
+    expect(grupo.PreToolUse[0].matcher).toBe('*')
+    expect(grupo.PostToolUse[0].hooks).toEqual([{ type: 'command', command: linhaAntigravity(CAMINHO, 'PostToolUse'), timeout: 5 }])
+    expect(grupo.SessionStart[0]).toEqual({ type: 'command', command: linhaAntigravity(CAMINHO, 'SessionStart'), timeout: 5 })
+    expect(linhaAntigravity(CAMINHO, 'Stop')).toBe(`${linhaCodex(CAMINHO).replace(/ codex$/, '')} antigravity Stop`)
+    expect(configuracoesHooks(CAMINHO).antigravity).not.toMatch(/SKYLE_TOKEN|Bearer |cmd\.exe/)
+  })
+
+  it('Antigravity: o trecho do MCP leva o marcador, nunca um token, no serverUrl local', () => {
+    const json = JSON.parse(configuracaoMcpAntigravity('http://127.0.0.1:8420', '<marcador>')) as { mcpServers: Record<string, unknown> }
+    expect(json.mcpServers).toEqual({
+      skyle: { serverUrl: 'http://127.0.0.1:8420/mcp', headers: { Authorization: 'Bearer <marcador>' } },
+    })
   })
 })

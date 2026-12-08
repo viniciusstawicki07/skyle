@@ -37,7 +37,9 @@ from skyle.tempo import FERRAMENTA, Partes, partes_por
 
 router = APIRouter(tags=["estatísticas"])
 
-AGENTES = ("claude", "codex")
+AGENTES = ("claude", "codex", "antigravity")
+# Claude e Codex sempre aparecem na comparação; os demais, só com cards no período.
+AGENTES_FIXOS = ("claude", "codex")
 AI_MEMORY = "ai-memory"
 # Até 14 dias, a série é por dia; acima disso, por semana (a partir do início do período).
 DIAS_SERIE_DIARIA = 14
@@ -235,7 +237,7 @@ class TempoProjeto(BaseModel):
 
 
 class Benchmark(BaseModel):
-    """Claude × Codex nos cards concluídos no período."""
+    """Claude × Codex (e Antigravity, quando trabalhou) nos cards concluídos no período."""
 
     minimo: int = MINIMO_BENCHMARK
     lados: list[LadoBenchmark]
@@ -505,9 +507,8 @@ def _benchmark(
         else {}
     )
     tempos = tempo_por_card_agente(sessao, cards)
-    return Benchmark(
-        lados=[_lado_benchmark(agente, cards, participantes, uso, tempos) for agente in AGENTES]
-    )
+    lados = [_lado_benchmark(agente, cards, participantes, uso, tempos) for agente in AGENTES]
+    return Benchmark(lados=[lado for lado in lados if lado.agente in AGENTES_FIXOS or lado.n])
 
 
 def _ai_memory(

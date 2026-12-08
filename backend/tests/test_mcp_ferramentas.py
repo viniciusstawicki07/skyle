@@ -472,12 +472,12 @@ async def test_cliente_desconhecido_precisa_informar_agente(
 
     sem_agente = await chamar("add_card", cliente="cursor", projeto=slug, titulo="X")
     assert sem_agente == (
-        "erro: agente não identificado; informe agente=claude ou agente=codex",
+        "erro: agente não identificado; informe agente=claude, agente=codex ou agente=antigravity",
         True,
     )
 
     voce = await chamar("add_card", cliente="cursor", projeto=slug, titulo="X", agente="voce")
-    assert voce == ("erro: agente voce desconhecido; use claude ou codex", True)
+    assert voce == ("erro: agente voce desconhecido; use claude, codex ou antigravity", True)
 
     codex = await chamar("add_card", cliente="cursor", projeto=slug, titulo="X", agente="Codex")
     assert codex == ("ok #1", False)

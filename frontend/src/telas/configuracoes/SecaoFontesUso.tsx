@@ -14,7 +14,7 @@ import { UsoPorProjeto } from './UsoPorProjeto.tsx'
 
 const buscarFontes = (_chave: string, sinal: AbortSignal): Promise<FontesUso> => api.fontesDeUso(sinal)
 
-const NOME_AGENTE: Record<string, string> = mensagensDinamicas(() => ({ claude: t("comum.claudeCode.texto"), codex: t("comum.codex.texto"), 'ai-memory': 'ai-memory' }))
+const NOME_AGENTE: Record<string, string> = mensagensDinamicas(() => ({ claude: t("comum.claudeCode.texto"), codex: t("comum.codex.texto"), antigravity: t("comum.antigravity.texto"), 'ai-memory': 'ai-memory' }))
 const numero = mensagensDinamicas(() => (new Intl.NumberFormat(idiomaAtual())))
 const compacto = mensagensDinamicas(() => (new Intl.NumberFormat(idiomaAtual(), { notation: 'compact', maximumFractionDigits: 1 })))
 const dolares = mensagensDinamicas(() => (new Intl.NumberFormat(idiomaAtual(), { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })))
@@ -58,6 +58,19 @@ function CartaoFonte({ fonte, aoReimportar }: { fonte: FonteUso; aoReimportar: (
         <button type="button" className="botao-claro" onClick={aoReimportar}>
           {t("configuracoes.fontesUso.reimportar.texto")}</button>
       )}
+    </article>
+  )
+}
+
+/** Antigravity sem fonte de uso: o transcrito não traz modelo nem pasta (fase 28). */
+function FonteAntigravity() {
+  return (
+    <article className="fonte-uso" aria-labelledby="fonte-antigravity">
+      <div className="fonte-uso__topo">
+        <h3 id="fonte-antigravity" className="fonte-uso__nome">{t("comum.antigravity.texto")}</h3>
+        <span className="etiqueta etiqueta--neutra">{t("configuracoes.fontesUso.indisponivel.texto")}</span>
+      </div>
+      <p className="texto-apoio">{t("configuracoes.fontesUso.antigravitySemFonte.texto")}</p>
     </article>
   )
 }
@@ -134,6 +147,7 @@ export function SecaoFontesUso() {
         {dados.fontes.map((fonte) => (
           <CartaoFonte key={fonte.fonte} fonte={fonte} aoReimportar={() => void reimportar(fonte)} />
         ))}
+        <FonteAntigravity />
       </div>
       <TabelaAgentes dias={dados.dias} linhas={dados.por_agente} />
       <UsoPorProjeto />

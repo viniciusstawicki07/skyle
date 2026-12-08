@@ -21,7 +21,7 @@ from skyle.models import Ator, Config, agora
 
 Canal = Literal["mcp", "hooks"]
 CANAIS: tuple[Canal, ...] = ("mcp", "hooks")
-AGENTES_COM_SINAL: tuple[Ator, ...] = (Ator.CLAUDE, Ator.CODEX)
+AGENTES_COM_SINAL: tuple[Ator, ...] = (Ator.CLAUDE, Ator.CODEX, Ator.ANTIGRAVITY)
 INTERVALO_GRAVACAO = timedelta(minutes=1)
 
 
@@ -48,7 +48,7 @@ class _SinaisDoAgente:
 
 
 class SinaisAgentes:
-    """Guarda o último sinal de MCP e de hooks de Claude Code e Codex."""
+    """Guarda o último sinal de MCP e de hooks de Claude Code, Codex e Antigravity."""
 
     def __init__(self, engine: Engine, relogio: Callable[[], datetime] = agora) -> None:
         self.engine = engine

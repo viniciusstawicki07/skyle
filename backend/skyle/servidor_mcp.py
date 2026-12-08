@@ -58,7 +58,7 @@ from skyle.sinais import SinaisAgentes
 from skyle.verificador import componente_pela_entrada
 
 # Só estes nomes viram ator. Nada que venha do cliente vira "voce".
-AGENTES = {"claude": Ator.CLAUDE, "codex": Ator.CODEX}
+AGENTES = {"claude": Ator.CLAUDE, "codex": Ator.CODEX, "antigravity": Ator.ANTIGRAVITY}
 _TIPOS = {tipo.value: tipo for tipo in TipoCard}
 _LIMITE_LINHA = 160
 logger = logging.getLogger("skyle")
@@ -185,9 +185,13 @@ def identificar_agente(
     if informado:
         ator = AGENTES.get(informado.strip().lower())
         if ator is None:
-            raise ErroFerramenta(f"agente {informado} desconhecido; use claude ou codex")
+            raise ErroFerramenta(
+                f"agente {informado} desconhecido; use claude, codex ou antigravity"
+            )
         return ator
-    raise ErroFerramenta("agente não identificado; informe agente=claude ou agente=codex")
+    raise ErroFerramenta(
+        "agente não identificado; informe agente=claude, agente=codex ou agente=antigravity"
+    )
 
 
 def nome_do_cliente(ctx: Context) -> str | None:

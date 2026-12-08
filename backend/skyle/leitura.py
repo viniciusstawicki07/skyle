@@ -12,6 +12,7 @@ from typing import Any
 
 CLAUDE = "claude"
 CODEX = "codex"
+ANTIGRAVITY = "antigravity"
 AI_MEMORY = "ai-memory"
 
 
