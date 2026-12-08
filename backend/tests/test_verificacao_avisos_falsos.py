@@ -43,19 +43,19 @@ def card(numero: int, linha: str | None = None, criado: datetime | None = None) 
 
 
 @pytest.mark.usefixtures("projeto_git")
-def test_manifesto_de_subpasta_com_lockfile_fica_fora_da_comparacao(
-    api: TestClient, repo: Path
-):
+def test_todos_os_manifestos_entram_na_comparacao(api: TestClient, repo: Path):
+    # Um lockfile próprio não tira o manifesto da comparação (o frontend tem o dele).
+    escrever(repo, "frontend/package-lock.json", "{}")
     escrever(repo, "video/package.json", json.dumps({"name": "video", "version": "1.0.0"}))
-    dados = verificar(api)
-    assert dados["por_chave"]["versao"]["estado"] == "aviso"  # o vídeo diverge
-
     escrever(repo, "video/package-lock.json", "{}")
+    versao = verificar(api)["por_chave"]["versao"]
+    assert versao["estado"] == "aviso"
+    # O item do manifesto de subpasta que diverge traz o caminho, para "Ignorar este manifesto".
+    assert [(i["texto"], i["manifesto"]) for i in versao["itens"] if i["manifesto"]] == [
+        ("video/package.json 1.0.0", "video/package.json")
+    ]
     dados = verificar(api)
-    assert dados["por_chave"]["versao"]["estado"] == "ok", dados["por_chave"]["versao"]
-    ignorados = {m["arquivo"]: m["ignorado"] for m in dados["versoes"]["manifestos"]}
-    assert ignorados["video/package.json"] is True
-    assert ignorados["backend/pyproject.toml"] is False
+    assert not any(m["ignorado"] for m in dados["versoes"]["manifestos"])
 
 
 @pytest.mark.usefixtures("projeto_git")
@@ -76,9 +76,14 @@ def test_manifestos_ignorados_nas_configuracoes_do_projeto(api: TestClient, repo
 
 
 @pytest.mark.usefixtures("projeto_git")
-def test_manifesto_escolhido_nunca_e_ignorado(api: TestClient, repo: Path):
-    escrever(repo, "frontend/package-lock.json", "{}")
-    api.patch("/api/projetos/app", json={"manifesto_versao": "frontend/package.json"})
+def test_manifesto_escolhido_nunca_e_ignorado(api: TestClient):
+    api.patch(
+        "/api/projetos/app",
+        json={
+            "manifesto_versao": "frontend/package.json",
+            "manifestos_ignorados": ["frontend/package.json"],
+        },
+    )
     dados = verificar(api)
     assert dados["versoes"]["manifesto_arquivo"] == "frontend/package.json"
     assert dados["versoes"]["manifesto"] == "1.1.0"

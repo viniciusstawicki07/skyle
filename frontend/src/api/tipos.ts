@@ -495,6 +495,8 @@ export interface ItemVerificado {
   /** Itens informativos, mostrados recolhidos: seções de histórico antes da primeira tag e
    * linhas commitadas num branch que ainda não está no principal. */
   grupo?: GrupoItemVerificado | null
+  /** Manifesto de subpasta que diverge: o painel oferece "Ignorar este manifesto". */
+  manifesto?: string | null
 }
 
 export type GrupoItemVerificado = 'historico' | 'branch'

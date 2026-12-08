@@ -1662,6 +1662,9 @@
   "projeto.painelVerificacoes.grupoComQuantidade.texto": "{titulo} ({quantidade})",
   "projeto.configuracoes.manifestosIgnorados.texto": "Ignored manifests (optional)",
   "projeto.configuracoes.manifestosIgnoradosExemplo.texto": "video/package.json",
-  "projeto.configuracoes.manifestosIgnoradosAjuda.texto": "One path per line. They stay out of the version comparison, like the manifest of a subfolder that is another project. Subfolders with their own lockfile are already left out.",
-  "projeto.configuracoes.manifestosForaDaComparacao.texto": "Left out right now: {lista}."
+  "projeto.configuracoes.manifestosIgnoradosAjuda.texto": "One path per line. They stay out of the version comparison, like the manifest of a subfolder that is another project.",
+  "projeto.configuracoes.manifestosForaDaComparacao.texto": "Left out right now: {lista}.",
+  "projeto.painelVerificacoes.ignorarManifesto.texto": "Ignore this manifest",
+  "projeto.painelVerificacoes.ignorarManifestoRotulo.texto": "Ignore {manifesto} in the version comparison",
+  "projeto.painelVerificacoes.manifestoIgnorado.texto": "{manifesto} ignored."
 }

@@ -22,7 +22,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Fixed
 
-- Verificações do CHANGELOG sem avisos falsos, para qualquer projeto: manifestos de subpastas com lockfile próprio ficam fora da comparação de versões; seções mais antigas que a primeira tag aparecem recolhidas como histórico, sem aviso "sem tag"; com o prefixo de cards ligado, os cards anteriores a ele valem também como `#N`, e listas como `(#12, SK-24)` são lidas; a linha guardada no card é atualizada quando muda no arquivo e a entrada ainda cita o card; num branch fora do principal, a linha commitada aparece como "no branch <nome>, ainda não está no main" em vez de "aguardando commit" (#4, SK-186).
+- Verificações do CHANGELOG sem avisos falsos, para qualquer projeto: os manifestos listados em "Manifestos ignorados" ficam fora da comparação de versões, e o aviso de um manifesto de subpasta que diverge tem o botão "Ignorar este manifesto"; seções mais antigas que a primeira tag aparecem recolhidas como histórico, sem aviso "sem tag"; com o prefixo de cards ligado, os cards anteriores a ele valem também como `#N`, e listas como `(#12, SK-24)` são lidas; a linha guardada no card é atualizada quando muda no arquivo e a entrada ainda cita o card; num branch fora do principal, a linha commitada aparece como "no branch <nome>, ainda não está no main" em vez de "aguardando commit" (#4, SK-186).
 
 ## [1.7.0] - 2026-12-03
 

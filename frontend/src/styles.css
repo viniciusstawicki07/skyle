@@ -2437,6 +2437,7 @@ code,
 
 /* Itens informativos (histórico, branch): recolhidos, sem pedir correção. */
 .verificacao__grupo { font-size: 12px; color: var(--sk-texto-3); }
+.verificacao__item--manifesto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .verificacao__grupo summary { cursor: pointer; width: fit-content; }
 .verificacao__grupo .verificacao__itens { margin-top: 4px; }
 

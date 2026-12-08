@@ -32,7 +32,6 @@ from skyle.provedores import (
     url_gitlab,
 )
 from skyle.verificacao import (
-    LOCKFILES,
     NOMES_CHANGELOG,
     VALIDADE_SEGUNDOS,
     EntradasDoProjeto,
@@ -233,10 +232,6 @@ class Verificador:
         monitorados = tuple(pasta / nome for nome in NOMES_CHANGELOG) + tuple(
             pasta / m.arquivo for m in resultado.versoes.manifestos
         )
-        # Um lockfile que aparece ou some muda quais manifestos são outros projetos.
-        subpastas = {m.arquivo.rsplit("/", 1)[0] for m in resultado.versoes.manifestos
-                     if "/" in m.arquivo}
-        monitorados += tuple(pasta / sub / nome for sub in sorted(subpastas) for nome in LOCKFILES)
         self._guardar(chave_cache, atual, resultado, monitorados)
         return resultado
 

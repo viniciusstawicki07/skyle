@@ -8,9 +8,9 @@ frase curta e os itens envolvidos (commits e cards):
    em ordem decrescente, categorias válidas). Título e categorias em português
    (`[Não lançado]`, Adicionado, Corrigido...) valem como o padrão; misturar os dois
    idiomas no mesmo arquivo é aviso.
-2. Versão: última versão publicada no CHANGELOG × manifesto × última tag. Manifestos de
-   subpastas que são outros projetos (com lockfile próprio) ou ignorados nas configurações
-   ficam fora da comparação.
+2. Versão: última versão publicada no CHANGELOG × manifesto × última tag. Os manifestos de
+   "Manifestos ignorados" (Configurações do projeto) ficam fora da comparação; o de uma
+   subpasta que diverge traz o caminho em `manifesto`, para a interface oferecer ignorá-lo.
 3. Tags: tag sem seção (erro) e seção publicada sem tag (aviso). Seções mais antigas que a
    primeira tag são histórico e não geram aviso.
 4. Atraso: commits em código depois do último commit que alterou o CHANGELOG.
@@ -88,6 +88,8 @@ class ItemVerificado(BaseModel):
     # Itens informativos que a interface mostra recolhidos: "historico" (seções antes da
     # primeira tag) e "branch" (linha commitada num branch que ainda não está no principal).
     grupo: Literal["historico", "branch"] | None = None
+    # Manifesto de subpasta que diverge: a interface oferece "Ignorar este manifesto".
+    manifesto: str | None = None
 
 
 class Verificacao(BaseModel):
@@ -105,7 +107,7 @@ class ManifestoLido(BaseModel):
 
     arquivo: str
     versao: str
-    # Fora da comparação: subpasta com lockfile próprio ou "Manifestos ignorados".
+    # Fora da comparação: listado em "Manifestos ignorados".
     ignorado: bool = False
 
 
@@ -463,7 +465,10 @@ def verificar_versao(  # pylint: disable=too-many-return-statements
             "versao", "erro", f"A última tag ({versoes.tag}) não confere com {referencia}", itens
         )
     if divergentes:
-        extras = [ItemVerificado(texto=f"{a} {v}") for a, v in divergentes.items()]
+        extras = [
+            ItemVerificado(texto=f"{a} {v}", manifesto=a if "/" in a else None)
+            for a, v in divergentes.items()
+        ]
         return _verificacao(
             "versao",
             "aviso",
@@ -711,26 +716,6 @@ def _ler_changelog_da_pasta(pasta: Path) -> tuple[str, bytes] | None:
     return None
 
 
-# Lockfiles: uma subpasta com um deles é um projeto à parte (o vídeo, a documentação...).
-LOCKFILES = (
-    "package-lock.json",
-    "npm-shrinkwrap.json",
-    "yarn.lock",
-    "pnpm-lock.yaml",
-    "bun.lock",
-    "bun.lockb",
-    "poetry.lock",
-    "uv.lock",
-    "Pipfile.lock",
-    "pdm.lock",
-    "Cargo.lock",
-    "pubspec.lock",
-    "composer.lock",
-    "Gemfile.lock",
-    "packages.lock.json",
-)
-
-
 def manifestos_ignorados(projeto) -> set[str]:
     """Caminhos de "Manifestos ignorados" do projeto (JSON); vazio se não houver."""
     try:
@@ -742,14 +727,6 @@ def manifestos_ignorados(projeto) -> set[str]:
     return {c.strip().replace("\\", "/").strip("/") for c in lidos if isinstance(c, str)}
 
 
-def subprojeto(pasta: Path, arquivo: str) -> bool:
-    """Manifesto numa subpasta com lockfile próprio: é outro projeto."""
-    if "/" not in arquivo:
-        return False
-    subpasta = pasta / arquivo.rsplit("/", 1)[0]
-    return any((subpasta / nome).is_file() for nome in LOCKFILES)
-
-
 def _versoes_da_pasta(
     pasta: Path, projeto: Projeto, secoes: list[SecaoLida], tags: set[str]
 ) -> tuple[VersoesLidas, str | None]:
@@ -759,8 +736,7 @@ def _versoes_da_pasta(
         ManifestoLido(
             arquivo=arquivo,
             versao=versao,
-            ignorado=arquivo != projeto.manifesto_versao
-            and (arquivo in ignorados or subprojeto(pasta, arquivo)),
+            ignorado=arquivo != projeto.manifesto_versao and arquivo in ignorados,
         )
         for arquivo, versao in encontrados.items()
     ]

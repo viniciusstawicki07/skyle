@@ -271,6 +271,37 @@ describe('Itens informativos das verificações', () => {
   })
 })
 
+describe('Ignorar este manifesto', () => {
+  it('acrescenta o manifesto de subpasta que diverge à lista e verifica de novo', async () => {
+    const verificacao = umaVerificacao({
+      selo: 'amarelo',
+      verificacoes: [
+        {
+          chave: 'versao',
+          titulo: 'Versão',
+          estado: 'aviso',
+          mensagem: 'Os manifestos têm versões diferentes; o escolhido é backend/pyproject.toml',
+          itens: [
+            { texto: 'CHANGELOG 1.4.2', card: null, hash: null },
+            { texto: 'video/package.json 1.0.0', card: null, hash: null, manifesto: 'video/package.json' },
+          ],
+        },
+      ],
+    })
+    const { chamadas } = abrir('/projetos/skyle/changelog', verificacao, { manifestos_ignorados: ['docs/package.json'] })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Verificações' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ignorar video/package.json na comparação de versões' }))
+
+    expect(await screen.findByText('video/package.json ignorado.')).toBeInTheDocument()
+    expect(chamadas).toContainEqual({
+      metodo: 'PATCH',
+      caminho: '/api/projetos/skyle',
+      corpo: { manifestos_ignorados: ['docs/package.json', 'video/package.json'] },
+    })
+  })
+})
+
 describe('Manifestos ignorados nas configurações', () => {
   it('mostra os que estão fora da comparação e envia a lista', async () => {
     const verificacao = umaVerificacao()
