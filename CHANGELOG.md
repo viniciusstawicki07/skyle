@@ -6,6 +6,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-08
+
 ### Added
 
 - Antigravity (Google) como agente pronto: cor própria tirada dos tokens da marca (roxo, com contraste AA nos dois temas), avatar com as iniciais AG, presença, faíscas na ilha, filtros de autor e estatísticas aceitam `antigravity`; o MCP o reconhece pelo `clientInfo` ou por `agente=antigravity` (#2, #174).

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "skyle"
-version = "1.7.0"
+version = "1.8.0"
 description = "Painel visual e auto-hospedado de projetos, atualizado por agentes via MCP."
 requires-python = ">=3.12"
 license = "AGPL-3.0-or-later"

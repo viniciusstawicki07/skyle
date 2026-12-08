@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-2BB7A8?style=flat-square&labelColor=10202C" alt="AGPL-3.0-or-later license"></a>
-  <img src="https://img.shields.io/badge/version-1.7.0-2BB7A8?style=flat-square&labelColor=10202C" alt="Version 1.7.0">
+  <img src="https://img.shields.io/badge/version-1.8.0-2BB7A8?style=flat-square&labelColor=10202C" alt="Version 1.8.0">
   <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-2BB7A8?style=flat-square&labelColor=10202C" alt="Windows, macOS and Linux">
   <img src="https://img.shields.io/badge/MCP-ready-2BB7A8?style=flat-square&labelColor=10202C" alt="MCP">
 </p>
