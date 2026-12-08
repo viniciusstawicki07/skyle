@@ -32,9 +32,10 @@ from skyle.provedores import (
     url_gitlab,
 )
 from skyle.verificacao import (
+    LOCKFILES,
     NOMES_CHANGELOG,
     VALIDADE_SEGUNDOS,
-    Entradas,
+    EntradasDoProjeto,
     ResultadoVerificacao,
     _ler_changelog_da_pasta,
     sem_changelog,
@@ -65,6 +66,7 @@ def _assinatura_dos_cards(cards: list[Card]) -> tuple:
             c.changelog_linha,
             c.changelog_confirmado,
             c.changelog_dispensado,
+            c.criado_em,
         )
         for c in sorted(cards, key=lambda c: c.id or 0)
     )
@@ -209,6 +211,11 @@ class Verificador:
                 "local",
                 str(pasta),
                 projeto.manifesto_versao,
+                getattr(projeto, "manifestos_ignorados", "[]"),
+                getattr(projeto, "prefixo_cards", None),
+                getattr(projeto, "prefixo_cards_desde", None),
+                git.branch_nomeado(pasta),
+                git.hash_do_principal(pasta),
                 git.hash_do_head(pasta),
                 frozenset(git.tags(pasta)),
                 _assinatura_dos_cards(cards),
@@ -217,16 +224,19 @@ class Verificador:
         atual = chave()
         if guardado := self._valido(chave_cache, atual, VALIDADE_SEGUNDOS):
             return guardado
-        resultado, confirmar = verificar_pasta(pasta, projeto, cards)
-        if confirmar:
-            for card in confirmar:
-                card.changelog_confirmado = True
+        resultado, alterados = verificar_pasta(pasta, projeto, cards)
+        if alterados:
+            for card in alterados:
                 sessao.add(card)
             sessao.commit()
             atual = chave()
         monitorados = tuple(pasta / nome for nome in NOMES_CHANGELOG) + tuple(
             pasta / m.arquivo for m in resultado.versoes.manifestos
         )
+        # Um lockfile que aparece ou some muda quais manifestos são outros projetos.
+        subpastas = {m.arquivo.rsplit("/", 1)[0] for m in resultado.versoes.manifestos
+                     if "/" in m.arquivo}
+        monitorados += tuple(pasta / sub / nome for sub in sorted(subpastas) for nome in LOCKFILES)
         self._guardar(chave_cache, atual, resultado, monitorados)
         return resultado
 
@@ -252,6 +262,10 @@ class Verificador:
             resultado = verificar_remoto(cliente, repositorio, projeto, cards)
         except ErroProvedor as erro:
             return sem_changelog(str(erro), repositorio.provedor)
+        if sessao.dirty:
+            # Linhas guardadas atualizadas pela verificação.
+            sessao.commit()
+            chave = chave[:-1] + (_assinatura_dos_cards(cards),)
         self._guardar(chave_cache, chave, resultado)
         return resultado
 
@@ -278,9 +292,9 @@ def componente_pela_entrada(
     achados = [
         item
         for item in comp.listar_sem_sessao(projeto)
-        if Entradas.de(_texto_do_changelog(pasta_do_projeto(comp.visao(projeto, item), raiz))).tem(
-            card
-        )
+        if EntradasDoProjeto.do(projeto)
+        .de(_texto_do_changelog(pasta_do_projeto(comp.visao(projeto, item), raiz)))
+        .tem(card)
     ]
     return achados[0] if len(achados) == 1 else None
 
@@ -289,8 +303,9 @@ def _donos_dos_cards(
     projeto: Projeto, componentes: list[Componente], cards: list[Card], raiz: RaizMontada | None
 ) -> dict[int, int]:
     """Componente de cada card: o dele; sem componente, o que traz a entrada; ou o primeiro."""
+    leitura = EntradasDoProjeto.do(projeto)
     entradas = {
-        item.id: Entradas.de(_texto_do_changelog(pasta_do_projeto(comp.visao(projeto, item), raiz)))
+        item.id: leitura.de(_texto_do_changelog(pasta_do_projeto(comp.visao(projeto, item), raiz)))
         for item in componentes
     }
     donos = {}

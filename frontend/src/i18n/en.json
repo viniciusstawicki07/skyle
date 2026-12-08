@@ -90,9 +90,9 @@
   "componentes.detalheCard.changelogDoCard.texto": "Card CHANGELOG",
   "componentes.detalheCard.confirmado.texto": "confirmed",
   "componentes.detalheCard.pendenteDeCommit.texto": "awaiting commit",
-  "componentes.detalheCard.naoPrecisaDeEntrada.texto": "no entry needed",
+  "componentes.detalheCard.naoPrecisaDeEntrada.texto": "no CHANGELOG entry",
   "componentes.detalheCard.oAgenteAindaNaoInformouALinhaDoChangelog.texto": "The agent has not provided a CHANGELOG entry yet.",
-  "componentes.detalheCard.naoPrecisaDeEntradaExTarefaSoDeDocumentacao.texto": "No entry needed (e.g. a documentation-only task)",
+  "componentes.detalheCard.naoPrecisaDeEntradaExTarefaSoDeDocumentacao.texto": "No CHANGELOG entry (e.g. a documentation-only task)",
   "componentes.detalheCard.excluirOCardONumeroNaoVoltaASer.texto": "Delete card #{p0} ({p1})? Its number will not be reused.",
   "componentes.detalheCard.naoFoiPossivelExcluirOCard.texto": "could not delete the card",
   "comum.naoFoiPossivelSalvarOMarco.texto": "could not save the milestone",
@@ -1641,5 +1641,14 @@
   "configuracoes.sobre.codigoFonte.rotulo": "Source code",
   "configuracoes.sobre.codigoFonteSemRepositorio.texto": "This copy has no public repository yet. The source code is available from whoever distributed this version.",
   "projeto.configuracoes.prefixoCards.texto": "Card prefix (optional)",
-  "projeto.configuracoes.prefixoCardsAjuda.texto": "How commits and the CHANGELOG cite cards: {exemplo}. Use a prefix such as SK when the repository is public: there, #24 is GitHub issue 24."
+  "projeto.configuracoes.prefixoCardsAjuda.texto": "How commits and the CHANGELOG cite cards: {exemplo}. Use a prefix such as SK when the repository is public: there, #24 is GitHub issue 24.",
+  "componentes.detalheCard.motivoSemEntrada.texto": "Reason (optional)",
+  "componentes.detalheCard.motivoSemEntradaExemplo.texto": "e.g. retroactive record",
+  "projeto.painelVerificacoes.grupoHistorico.texto": "History, before the first tag",
+  "projeto.painelVerificacoes.grupoBranch.texto": "On branches, not in the main branch yet",
+  "projeto.painelVerificacoes.grupoComQuantidade.texto": "{titulo} ({quantidade})",
+  "projeto.configuracoes.manifestosIgnorados.texto": "Ignored manifests (optional)",
+  "projeto.configuracoes.manifestosIgnoradosExemplo.texto": "video/package.json",
+  "projeto.configuracoes.manifestosIgnoradosAjuda.texto": "One path per line. They stay out of the version comparison, like the manifest of a subfolder that is another project. Subfolders with their own lockfile are already left out.",
+  "projeto.configuracoes.manifestosForaDaComparacao.texto": "Left out right now: {lista}."
 }

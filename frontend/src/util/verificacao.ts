@@ -12,7 +12,8 @@ export function pendencias(resultado: ResultadoVerificacao): Verificacao[] {
 /** "Corrija o CHANGELOG deste projeto: <itens>. Siga as regras deste repositório." */
 export function pedidoParaOAgente(resultado: ResultadoVerificacao): string {
   const itens = pendencias(resultado).map((verificacao) => {
-    const detalhes = verificacao.itens.map((item) => item.texto)
+    // Itens informativos (histórico, branch) não pedem correção.
+    const detalhes = verificacao.itens.filter((item) => !item.grupo).map((item) => item.texto)
     const mensagem = verificacao.mensagem.replace(/\.$/, '')
     return detalhes.length > 0 ? `${mensagem} (${detalhes.join('; ')})` : mensagem
   })

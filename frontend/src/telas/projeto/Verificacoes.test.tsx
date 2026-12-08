@@ -200,14 +200,95 @@ describe('CHANGELOG no detalhe do card', () => {
     expect(await screen.findByRole('region', { name: 'CHANGELOG do card' })).toHaveTextContent('confirmado')
   })
 
-  it('"não precisa de entrada" tira o card da verificação', async () => {
+  it('"Sem entrada no CHANGELOG" tira o card da verificação', async () => {
     const { chamadas } = abrirCard({})
     fireEvent.click(await screen.findByRole('button', { name: 'Abrir detalhes do card #4' }))
     const secao = await screen.findByRole('region', { name: 'CHANGELOG do card' })
-    fireEvent.click(within(secao).getByRole('checkbox', { name: /Não precisa de entrada/ }))
+    fireEvent.click(within(secao).getByRole('checkbox', { name: /Sem entrada no CHANGELOG/ }))
 
-    expect(await within(secao).findByText('não precisa de entrada')).toBeInTheDocument()
-    expect(chamadas).toContainEqual({ metodo: 'PATCH', caminho: '/api/cards/4', corpo: { changelog_dispensado: true } })
+    expect(await within(secao).findByText('sem entrada no CHANGELOG')).toBeInTheDocument()
+    expect(chamadas).toContainEqual({
+      metodo: 'PATCH',
+      caminho: '/api/cards/4',
+      corpo: { changelog_dispensado: true, changelog_dispensa_motivo: null },
+    })
+  })
+
+  it('guarda o motivo de "Sem entrada no CHANGELOG" e o mostra no detalhe', async () => {
+    const { chamadas } = abrirCard({ changelog_dispensado: true, changelog_dispensa_motivo: null })
+    fireEvent.click(await screen.findByRole('button', { name: 'Abrir detalhes do card #4' }))
+    const secao = await screen.findByRole('region', { name: 'CHANGELOG do card' })
+    const motivo = within(secao).getByLabelText(/^Motivo/)
+    fireEvent.change(motivo, { target: { value: ' registro retroativo da 1.7.0 ' } })
+    fireEvent.blur(motivo)
+
+    await waitFor(() => expect(chamadas).toContainEqual({
+      metodo: 'PATCH',
+      caminho: '/api/cards/4',
+      corpo: { changelog_dispensa_motivo: 'registro retroativo da 1.7.0' },
+    }))
+  })
+})
+
+describe('Itens informativos das verificações', () => {
+  it('histórico antes da primeira tag e linhas no branch ficam recolhidos e fora do pedido', async () => {
+    const verificacao = umaVerificacao({
+      selo: 'verde',
+      verificacoes: [
+        {
+          chave: 'tags',
+          titulo: 'Tags',
+          estado: 'ok',
+          mensagem: 'Toda tag tem uma seção correspondente; 2 seções de histórico antes da primeira tag',
+          itens: [
+            { texto: '[1.0.0] histórico, antes da primeira tag', card: null, hash: null, grupo: 'historico' },
+            { texto: '[0.9.0] histórico, antes da primeira tag', card: null, hash: null, grupo: 'historico' },
+          ],
+        },
+        {
+          chave: 'pendente',
+          titulo: 'Pendente de commit',
+          estado: 'aviso',
+          mensagem: '1 linha aguardando seu commit',
+          itens: [
+            { texto: '#7: - Tela (#7)', card: null, hash: null },
+            { texto: '#8: no branch fix/4-tela, ainda não está no main', card: null, hash: null, grupo: 'branch' },
+          ],
+        },
+      ],
+    })
+    abrir('/projetos/skyle/changelog', verificacao)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Verificações' }))
+    const historico = screen.getByText('Histórico, antes da primeira tag (2)').closest('details')
+    expect(historico).not.toBeNull()
+    expect(historico).not.toHaveAttribute('open')
+    expect(screen.getByText('Em branches, ainda fora do principal (1)')).toBeInTheDocument()
+    expect(pedidoParaOAgente(verificacao)).toBe(
+      'Corrija o CHANGELOG deste projeto: 1 linha aguardando seu commit (#7: - Tela (#7)). ' +
+        'Siga as regras deste repositório.',
+    )
+  })
+})
+
+describe('Manifestos ignorados nas configurações', () => {
+  it('mostra os que estão fora da comparação e envia a lista', async () => {
+    const verificacao = umaVerificacao()
+    verificacao.versoes.manifestos = [
+      ...verificacao.versoes.manifestos,
+      { arquivo: 'video/package.json', versao: '1.0.0', ignorado: true },
+    ]
+    const { chamadas } = abrir('/projetos/skyle/configuracoes', verificacao)
+
+    const campo = await screen.findByLabelText(/^Manifestos ignorados/)
+    expect(await screen.findByText(/Fora da comparação agora: video\/package\.json\./)).toBeInTheDocument()
+    fireEvent.change(campo, { target: { value: 'docs-site/package.json\n\\docs-site\\package.json\n' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+    expect(await screen.findByText('Alterações salvas.')).toBeInTheDocument()
+    expect(chamadas).toEqual([
+      { metodo: 'PATCH', caminho: '/api/projetos/skyle', corpo: { manifestos_ignorados: ['docs-site/package.json'] } },
+    ])
   })
 })
 

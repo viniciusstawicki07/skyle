@@ -212,6 +212,7 @@ export type CamposProjeto = Partial<
     | 'visiveis_concluido'
     | 'manifesto_versao'
     | 'prefixo_cards'
+    | 'manifestos_ignorados'
   >
 >
 
@@ -227,6 +228,7 @@ export type CamposCard = Partial<
     | 'posicao'
     | 'changelog_linha'
     | 'changelog_dispensado'
+    | 'changelog_dispensa_motivo'
   >
 > & {
   /** Checklist (até 7 passos de até 120 caracteres); substitui a atual. */

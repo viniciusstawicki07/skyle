@@ -6,9 +6,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+### Added
+
+- "Manifestos ignorados" em Configurações do projeto e motivo curto no "Sem entrada no CHANGELOG" do card, que aparece no detalhe (migração 0025) (#4, SK-186).
+
 ### Changed
 
 - README: os instaladores não têm assinatura de código; o `SHA256SUMS` confere se o arquivo baixado é o gerado pelo GitHub Actions, mas não substitui a assinatura (#173).
+
+### Fixed
+
+- Verificações do CHANGELOG sem avisos falsos, para qualquer projeto: manifestos de subpastas com lockfile próprio ficam fora da comparação de versões; seções mais antigas que a primeira tag aparecem recolhidas como histórico, sem aviso "sem tag"; com o prefixo de cards ligado, os cards anteriores a ele valem também como `#N`, e listas como `(#12, SK-24)` são lidas; a linha guardada no card é atualizada quando muda no arquivo e a entrada ainda cita o card; num branch fora do principal, a linha commitada aparece como "no branch <nome>, ainda não está no main" em vez de "aguardando commit" (#4, SK-186).
 
 ## [1.7.0] - 2026-12-03
 

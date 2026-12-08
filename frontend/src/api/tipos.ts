@@ -140,6 +140,8 @@ export interface Projeto {
   variante_ilha?: number | null
   /** Prefixo das citações dos cards nos commits e no CHANGELOG (`SK` → `SK-24`); null usa `#24`. */
   prefixo_cards?: string | null
+  /** Manifestos fora da comparação de versões (subpastas que são outros projetos). */
+  manifestos_ignorados?: string[]
   modelo_pipeline?: string | null
   id: number
   workspace_id: number
@@ -228,6 +230,8 @@ export interface Card {
   changelog_confirmado: boolean
   /** "Não precisa de entrada": fora da verificação do CHANGELOG. */
   changelog_dispensado?: boolean
+  /** Motivo curto do "Sem entrada no CHANGELOG". */
+  changelog_dispensa_motivo?: string | null
   passos: { texto: string; concluido: boolean }[]
   criado_em: string
   iniciado_em: string | null
@@ -486,7 +490,12 @@ export interface ItemVerificado {
   texto: string
   card: number | null
   hash: string | null
+  /** Itens informativos, mostrados recolhidos: seções de histórico antes da primeira tag e
+   * linhas commitadas num branch que ainda não está no principal. */
+  grupo?: GrupoItemVerificado | null
 }
+
+export type GrupoItemVerificado = 'historico' | 'branch'
 
 export interface Verificacao {
   chave: ChaveVerificacao
@@ -501,7 +510,8 @@ export interface VersoesLidas {
   manifesto: string | null
   manifesto_arquivo: string | null
   tag: string | null
-  manifestos: { arquivo: string; versao: string }[]
+  /** `ignorado`: fora da comparação (subpasta com lockfile próprio ou "Manifestos ignorados"). */
+  manifestos: { arquivo: string; versao: string; ignorado?: boolean }[]
   manifesto_sugerido: string | null
 }
 

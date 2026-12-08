@@ -90,9 +90,9 @@
   "componentes.detalheCard.changelogDoCard.texto": "CHANGELOG do card",
   "componentes.detalheCard.confirmado.texto": "confirmado",
   "componentes.detalheCard.pendenteDeCommit.texto": "pendente de commit",
-  "componentes.detalheCard.naoPrecisaDeEntrada.texto": "não precisa de entrada",
+  "componentes.detalheCard.naoPrecisaDeEntrada.texto": "sem entrada no CHANGELOG",
   "componentes.detalheCard.oAgenteAindaNaoInformouALinhaDoChangelog.texto": "O agente ainda não informou a linha do CHANGELOG.",
-  "componentes.detalheCard.naoPrecisaDeEntradaExTarefaSoDeDocumentacao.texto": "Não precisa de entrada (ex.: tarefa só de documentação)",
+  "componentes.detalheCard.naoPrecisaDeEntradaExTarefaSoDeDocumentacao.texto": "Sem entrada no CHANGELOG (ex.: tarefa só de documentação)",
   "componentes.detalheCard.excluirOCardONumeroNaoVoltaASer.texto": "Excluir o card #{p0} ({p1})? O número não volta a ser usado.",
   "componentes.detalheCard.naoFoiPossivelExcluirOCard.texto": "não foi possível excluir o card",
   "comum.naoFoiPossivelSalvarOMarco.texto": "não foi possível salvar o marco",
@@ -1641,5 +1641,14 @@
   "configuracoes.sobre.codigoFonte.rotulo": "Código-fonte",
   "configuracoes.sobre.codigoFonteSemRepositorio.texto": "Esta cópia ainda não tem repositório público. O código-fonte acompanha quem distribuiu esta versão.",
   "projeto.configuracoes.prefixoCards.texto": "Prefixo dos cards (opcional)",
-  "projeto.configuracoes.prefixoCardsAjuda.texto": "Como commits e CHANGELOG citam os cards: {exemplo}. Use um prefixo, como SK, quando o repositório for público: lá, #24 é a issue 24 do GitHub."
+  "projeto.configuracoes.prefixoCardsAjuda.texto": "Como commits e CHANGELOG citam os cards: {exemplo}. Use um prefixo, como SK, quando o repositório for público: lá, #24 é a issue 24 do GitHub.",
+  "componentes.detalheCard.motivoSemEntrada.texto": "Motivo (opcional)",
+  "componentes.detalheCard.motivoSemEntradaExemplo.texto": "ex.: registro retroativo",
+  "projeto.painelVerificacoes.grupoHistorico.texto": "Histórico, antes da primeira tag",
+  "projeto.painelVerificacoes.grupoBranch.texto": "Em branches, ainda fora do principal",
+  "projeto.painelVerificacoes.grupoComQuantidade.texto": "{titulo} ({quantidade})",
+  "projeto.configuracoes.manifestosIgnorados.texto": "Manifestos ignorados (opcional)",
+  "projeto.configuracoes.manifestosIgnoradosExemplo.texto": "video/package.json",
+  "projeto.configuracoes.manifestosIgnoradosAjuda.texto": "Um caminho por linha. Ficam fora da comparação de versões, como o manifesto de uma subpasta que é outro projeto. Subpastas com lockfile próprio já ficam de fora.",
+  "projeto.configuracoes.manifestosForaDaComparacao.texto": "Fora da comparação agora: {lista}."
 }
