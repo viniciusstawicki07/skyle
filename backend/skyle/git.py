@@ -144,6 +144,34 @@ def branch_atual(pasta: Path) -> str | None:
     return _git("rev-parse", "--short", "HEAD", pasta=pasta)
 
 
+def branch_nomeado(pasta: Path) -> str | None:
+    """Nome da branch atual; None com o HEAD solto."""
+    return _git("symbolic-ref", "--quiet", "--short", "HEAD", pasta=pasta) or None
+
+
+# Referências do branch principal, na ordem de preferência: a do remoto vem primeiro porque o
+# merge de um pull request chega a ela antes de chegar à branch local.
+_PRINCIPAIS = ("origin/main", "origin/master", "main", "master")
+
+
+def branch_principal(pasta: Path) -> str | None:
+    """Referência do branch principal (`origin/main`, `main`...), sem fetch; None sem uma."""
+    padrao = _git("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD", pasta=pasta)
+    candidatos = (padrao, *_PRINCIPAIS) if padrao else _PRINCIPAIS
+    for referencia in candidatos:
+        if _git("rev-parse", "--verify", "--quiet", f"{referencia}^{{commit}}", pasta=pasta):
+            return referencia
+    return None
+
+
+def hash_do_principal(pasta: Path) -> str | None:
+    """Referência e hash do branch principal (para saber quando ele mudou)."""
+    referencia = branch_principal(pasta)
+    if referencia is None:
+        return None
+    return f"{referencia} {_git('rev-parse', '--verify', '--quiet', referencia, pasta=pasta)}"
+
+
 def hash_do_head(pasta: Path) -> str | None:
     """Hash completo do HEAD; None num repositório sem commits."""
     return _git("rev-parse", "--verify", "--quiet", "HEAD^{commit}", pasta=pasta)
@@ -272,6 +300,13 @@ def arquivo_no_head(pasta: Path, caminho: str) -> str | None:
     if hash_do_head(pasta) is None or caminho.startswith("-"):
         return None
     return _git("show", f"HEAD:{caminho}", pasta=pasta)
+
+
+def arquivo_na_ref(pasta: Path, referencia: str, caminho: str) -> str | None:
+    """Conteúdo do arquivo numa referência (`origin/main`); None se não existir."""
+    if caminho.startswith("-") or referencia.startswith("-"):
+        return None
+    return _git("show", f"{referencia}:{caminho}", pasta=pasta)
 
 
 @dataclass(frozen=True)

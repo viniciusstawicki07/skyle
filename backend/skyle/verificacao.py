@@ -8,14 +8,20 @@ frase curta e os itens envolvidos (commits e cards):
    em ordem decrescente, categorias válidas). Título e categorias em português
    (`[Não lançado]`, Adicionado, Corrigido...) valem como o padrão; misturar os dois
    idiomas no mesmo arquivo é aviso.
-2. Versão: última versão publicada no CHANGELOG × manifesto × última tag.
-3. Tags: tag sem seção (erro) e seção publicada sem tag (aviso).
+2. Versão: última versão publicada no CHANGELOG × manifesto × última tag. Os manifestos de
+   "Manifestos ignorados" (Configurações do projeto) ficam fora da comparação; o de uma
+   subpasta que diverge traz o caminho em `manifesto`, para a interface oferecer ignorá-lo.
+3. Tags: tag sem seção (erro) e seção publicada sem tag (aviso). Seções mais antigas que a
+   primeira tag são histórico e não geram aviso.
 4. Atraso: commits em código depois do último commit que alterou o CHANGELOG.
 5. Cards: card em "Em testes" ou "Concluído" sem entrada no arquivo.
-6. Pendente de commit: a linha do `skyle_done` está na pasta, mas não no HEAD.
+6. Pendente de commit: a linha do `skyle_done` está na pasta, mas não no HEAD. Num branch
+   que não é o principal, a linha commitada que ainda não chegou ao principal aparece à
+   parte, sem aviso.
 
-O Skyle só lê: nada aqui altera o CHANGELOG de nenhum projeto. A única escrita
-é no banco do Skyle, ao marcar `changelog_confirmado` quando a linha chega ao HEAD.
+O Skyle só lê: nada aqui altera o CHANGELOG de nenhum projeto. As únicas escritas são no
+banco do Skyle: `changelog_confirmado` quando a linha chega ao HEAD, e a linha guardada no
+card quando ela mudou no arquivo, mas a entrada continua citando o card.
 
 Multirepo (fase 15): cada componente tem a própria verificação, e o selo do projeto é o
 pior entre eles. Um card com componente é verificado só no dele; um card sem componente,
@@ -27,6 +33,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+import json
 from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
@@ -37,12 +44,12 @@ from skyle import git
 from skyle.changelog import (
     CATEGORIAS,
     Idioma,
-    ItemChangelog,
     categoria,
     ler_changelog,
     secao_aberta,
 )
 from skyle.deteccao import manifestos, versao_no_texto
+from skyle.entradas_changelog import Entradas, EntradasDoProjeto, atualizar_linhas
 from skyle.git import CommitComArquivos
 from skyle.models import Card, Coluna, Projeto, agora
 from skyle.provedores import NOME, Cliente, Repositorio, ler_arquivo, ler_tags
@@ -78,6 +85,11 @@ class ItemVerificado(BaseModel):
     texto: str
     card: int | None = None
     hash: str | None = None
+    # Itens informativos que a interface mostra recolhidos: "historico" (seções antes da
+    # primeira tag) e "branch" (linha commitada num branch que ainda não está no principal).
+    grupo: Literal["historico", "branch"] | None = None
+    # Manifesto de subpasta que diverge: a interface oferece "Ignorar este manifesto".
+    manifesto: str | None = None
 
 
 class Verificacao(BaseModel):
@@ -95,6 +107,8 @@ class ManifestoLido(BaseModel):
 
     arquivo: str
     versao: str
+    # Fora da comparação: listado em "Manifestos ignorados".
+    ignorado: bool = False
 
 
 class VersoesLidas(BaseModel):
@@ -425,7 +439,9 @@ def verificar_versao(  # pylint: disable=too-many-return-statements
     ]
     presentes = [v for v in (changelog, manifesto, tag) if v]
     divergentes = {
-        m.arquivo: m.versao for m in versoes.manifestos if manifesto and m.versao != manifesto
+        m.arquivo: m.versao
+        for m in versoes.manifestos
+        if manifesto and not m.ignorado and m.versao != manifesto
     }
     if changelog and manifesto and changelog != manifesto:
         return _verificacao(
@@ -449,7 +465,10 @@ def verificar_versao(  # pylint: disable=too-many-return-statements
             "versao", "erro", f"A última tag ({versoes.tag}) não confere com {referencia}", itens
         )
     if divergentes:
-        extras = [ItemVerificado(texto=f"{a} {v}") for a, v in divergentes.items()]
+        extras = [
+            ItemVerificado(texto=f"{a} {v}", manifesto=a if "/" in a else None)
+            for a, v in divergentes.items()
+        ]
         return _verificacao(
             "versao",
             "aviso",
@@ -474,19 +493,33 @@ def verificar_versao(  # pylint: disable=too-many-return-statements
 
 
 def verificar_tags(secoes: list[SecaoLida], tags: Iterable[str]) -> Verificacao:
-    """Tag sem seção é erro; seção publicada sem tag é aviso."""
+    """Tag sem seção é erro; seção publicada sem tag é aviso.
+
+    Seções mais antigas que a primeira tag existente são histórico (de antes de o projeto
+    usar tags, ou de um repositório publicado com histórico novo): não geram aviso e vão
+    para o fim da lista, no grupo "historico".
+    """
     publicadas = {s.versao for s in secoes if s.versao}
     semver = {sem_prefixo(t): t for t in tags if chave_semver(t) is not None}
     sem_secao = sorted(
         (t for v, t in semver.items() if v not in publicadas), key=chave_semver, reverse=True
     )
-    sem_tag = sorted(
+    primeira = min((chave_semver(v) for v in semver), default=None)
+    sem_tag: list[str] = []
+    historico: list[str] = []
+    for versao in sorted(
         (v for v in publicadas if v not in semver and chave_semver(v)),
         key=chave_semver,
         reverse=True,
-    )
+    ):
+        antiga = primeira is not None and chave_semver(versao) < primeira
+        (historico if antiga else sem_tag).append(versao)
     itens = [ItemVerificado(texto=f"tag {t} sem seção no CHANGELOG") for t in sem_secao]
     itens += [ItemVerificado(texto=f"[{v}] sem tag") for v in sem_tag]
+    itens += [
+        ItemVerificado(texto=f"[{v}] histórico, antes da primeira tag", grupo="historico")
+        for v in historico
+    ]
     if sem_secao:
         mensagem = f"{_plural(len(sem_secao), 'tag', 'tags')} sem seção no CHANGELOG"
         if sem_tag:
@@ -502,7 +535,12 @@ def verificar_tags(secoes: list[SecaoLida], tags: Iterable[str]) -> Verificacao:
         )
     if not semver:
         return _verificacao("tags", "ok", "Nenhuma tag de versão no repositório")
-    return _verificacao("tags", "ok", "Toda tag tem uma seção correspondente")
+    mensagem = "Toda tag tem uma seção correspondente"
+    if historico:
+        mensagem += (
+            f"; {_plural(len(historico), 'seção', 'seções')} de histórico antes da primeira tag"
+        )
+    return _verificacao("tags", "ok", mensagem, itens)
 
 
 # 4. Atraso
@@ -553,47 +591,6 @@ def verificar_atraso(commits: list[CommitComArquivos], *, changelog_commitado: b
 # 5. Cards e 6. Pendente de commit
 
 
-_CARDS_NO_FIM = re.compile(r"\s*\(#\d+(?:\s*[,\s]\s*#\d+)*\)\s*$")
-
-
-def _normalizar(texto: str) -> str:
-    texto = re.sub(r"^\s*[-*+]\s+", "", texto)
-    texto = _CARDS_NO_FIM.sub("", texto)
-    return " ".join(texto.split()).casefold()
-
-
-@dataclass(frozen=True)
-class Entradas:
-    """Entradas de um CHANGELOG, prontas para procurar a linha de um card."""
-
-    textos: frozenset[str]
-    cards: frozenset[int]
-
-    @classmethod
-    def de(cls, texto: str | None, prefixo: str | None = None) -> Entradas:
-        """Entradas de todas as versões do texto (vazio se não houver texto)."""
-        itens: list[ItemChangelog] = [
-            item
-            for versao in ler_changelog(texto or "", prefixo=prefixo)
-            for grupo in versao.grupos
-            for item in grupo.itens
-        ]
-        return cls(
-            textos=frozenset(_normalizar(item.texto) for item in itens),
-            cards=frozenset(numero for item in itens for numero in item.cards),
-        )
-
-    def tem(self, card: Card) -> bool:
-        """A entrada do card está aqui: cita `(#N)` (ou `(SK-N)`) ou repete a linha do
-        `skyle_done`."""
-        if card.numero in self.cards:
-            return True
-        if not card.changelog_linha:
-            return False
-        linha = _normalizar(card.changelog_linha)
-        return bool(linha) and any(linha == t or linha in t for t in self.textos)
-
-
 def cards_verificados(cards: Iterable[Card], projeto: Projeto) -> list[Card]:
     """Cards criados depois do cadastro do projeto e sem "não precisa de entrada"."""
     return [
@@ -628,32 +625,70 @@ def verificar_cards(cards: Iterable[Card], entradas: Entradas) -> Verificacao:
     )
 
 
+@dataclass(frozen=True)
+class Principal:
+    """O branch principal (`main`) quando a pasta está em outro branch."""
+
+    branch: str
+    nome: str
+    entradas: Entradas
+
+
 def verificar_pendentes(
-    cards: Iterable[Card], pasta: Entradas, head: Entradas
+    cards: Iterable[Card], pasta: Entradas, head: Entradas, principal: Principal | None = None
 ) -> tuple[Verificacao, list[Card]]:
-    """Linhas do `skyle_done` na pasta e não no HEAD; devolve também os cards a confirmar."""
+    """Linhas do `skyle_done` na pasta e não no HEAD; devolve também os cards a confirmar.
+
+    Com `principal` (a pasta está num branch que não é o principal), a linha que já está no
+    HEAD do branch só é confirmada quando chega ao principal; até lá, aparece no grupo
+    "branch", sem aviso.
+    """
     pendentes: list[ItemVerificado] = []
+    no_branch: list[ItemVerificado] = []
     confirmar: list[Card] = []
     for card in sorted(cards, key=lambda c: c.numero):
         if not card.changelog_linha or card.changelog_confirmado:
             continue
         if head.tem(card):
-            confirmar.append(card)
+            if principal is None or principal.entradas.tem(card):
+                confirmar.append(card)
+            else:
+                no_branch.append(
+                    ItemVerificado(
+                        texto=(
+                            f"#{card.numero}: no branch {principal.branch}, "
+                            f"ainda não está no {principal.nome}"
+                        ),
+                        card=card.numero,
+                        grupo="branch",
+                    )
+                )
         elif pasta.tem(card):
             pendentes.append(
                 ItemVerificado(texto=f"#{card.numero}: {card.changelog_linha}", card=card.numero)
             )
-    if not pendentes:
-        return _verificacao("pendente", "ok", "Nenhuma linha aguardando commit"), confirmar
-    return (
-        _verificacao(
-            "pendente",
-            "aviso",
-            f"{_plural(len(pendentes), 'linha aguardando', 'linhas aguardando')} seu commit",
-            pendentes,
-        ),
-        confirmar,
-    )
+    if pendentes:
+        return (
+            _verificacao(
+                "pendente",
+                "aviso",
+                f"{_plural(len(pendentes), 'linha aguardando', 'linhas aguardando')} seu commit",
+                pendentes + no_branch,
+            ),
+            confirmar,
+        )
+    if no_branch and principal is not None:
+        return (
+            _verificacao(
+                "pendente",
+                "ok",
+                f"{_plural(len(no_branch), 'linha commitada', 'linhas commitadas')} no branch "
+                f"{principal.branch}, ainda fora do {principal.nome}",
+                no_branch,
+            ),
+            confirmar,
+        )
+    return _verificacao("pendente", "ok", "Nenhuma linha aguardando commit"), confirmar
 
 
 # Selo
@@ -681,11 +716,31 @@ def _ler_changelog_da_pasta(pasta: Path) -> tuple[str, bytes] | None:
     return None
 
 
+def manifestos_ignorados(projeto) -> set[str]:
+    """Caminhos de "Manifestos ignorados" do projeto (JSON); vazio se não houver."""
+    try:
+        lidos = json.loads(getattr(projeto, "manifestos_ignorados", None) or "[]")
+    except ValueError:
+        return set()
+    if not isinstance(lidos, list):
+        return set()
+    return {c.strip().replace("\\", "/").strip("/") for c in lidos if isinstance(c, str)}
+
+
 def _versoes_da_pasta(
     pasta: Path, projeto: Projeto, secoes: list[SecaoLida], tags: set[str]
 ) -> tuple[VersoesLidas, str | None]:
     encontrados = manifestos(pasta)
-    sugerido = next(iter(encontrados), None)
+    ignorados = manifestos_ignorados(projeto)
+    lidos = [
+        ManifestoLido(
+            arquivo=arquivo,
+            versao=versao,
+            ignorado=arquivo != projeto.manifesto_versao and arquivo in ignorados,
+        )
+        for arquivo, versao in encontrados.items()
+    ]
+    sugerido = next((m.arquivo for m in lidos if not m.ignorado), None)
     escolhido = projeto.manifesto_versao or sugerido
     ausente = None
     if projeto.manifesto_versao and projeto.manifesto_versao not in encontrados:
@@ -695,10 +750,28 @@ def _versoes_da_pasta(
         manifesto=encontrados.get(escolhido) if escolhido else None,
         manifesto_arquivo=escolhido,
         tag=ultima_tag_semver(tags),
-        manifestos=[ManifestoLido(arquivo=a, versao=v) for a, v in encontrados.items()],
+        manifestos=lidos,
         manifesto_sugerido=sugerido,
     )
     return versoes, ausente
+
+
+def principal_da_pasta(pasta: Path, nome: str, entradas: EntradasDoProjeto) -> Principal | None:
+    """O branch principal quando a pasta está em outro branch (fluxo com branches e PRs)."""
+    atual = git.branch_nomeado(pasta)
+    referencia = git.branch_principal(pasta)
+    if not atual or not referencia:
+        return None
+    nome_principal = referencia.rsplit("/", 1)[-1] if referencia.startswith("origin/") else (
+        referencia
+    )
+    if atual == nome_principal:
+        return None
+    return Principal(
+        branch=atual,
+        nome=nome_principal,
+        entradas=entradas.de(git.arquivo_na_ref(pasta, referencia, nome)),
+    )
 
 
 def _verificacoes_do_git(
@@ -709,13 +782,16 @@ def _verificacoes_do_git(
     tags: set[str],
     cards: list[Card],
     entradas: Entradas,
-    prefixo: str | None = None,
+    leitura: EntradasDoProjeto,
 ) -> tuple[list[Verificacao], list[Card]]:
     """Tags, atraso, cards e pendente de commit, para uma pasta com repositório."""
     ultimo = git.ultimo_commit_do_arquivo(pasta, nome)
     commits = git.commits_com_arquivos(pasta, desde=ultimo, limite=LIMITE_COMMITS)
     pendente, confirmar = verificar_pendentes(
-        cards, entradas, Entradas.de(git.arquivo_no_head(pasta, nome), prefixo)
+        cards,
+        entradas,
+        leitura.de(git.arquivo_no_head(pasta, nome)),
+        principal_da_pasta(pasta, nome, leitura),
     )
     return [
         verificar_tags(secoes, tags),
@@ -728,7 +804,8 @@ def _verificacoes_do_git(
 def verificar_pasta(  # pylint: disable=too-many-locals
     pasta: Path, projeto: Projeto, cards: list[Card]
 ) -> tuple[ResultadoVerificacao, list[Card]]:
-    """As seis verificações de um projeto com pasta; devolve também os cards a confirmar."""
+    """As seis verificações de um projeto com pasta; devolve também os cards alterados
+    (linha confirmada no HEAD ou linha guardada atualizada), para gravar."""
     tem_git = git.eh_repositorio(pasta)
     tags_observadas = git.tags_observadas(pasta) if tem_git else None
     tags = tags_observadas or set()
@@ -758,12 +835,16 @@ def verificar_pasta(  # pylint: disable=too-many-locals
     versoes, ausente = _versoes_da_pasta(pasta, projeto, secoes, tags)
     verificacoes = [formato, verificar_versao(versoes, manifesto_ausente=ausente)]
     confirmar: list[Card] = []
-    entradas = Entradas.de(texto, projeto.prefixo_cards)
+    leitura = EntradasDoProjeto.do(projeto)
+    entradas = leitura.de(texto)
+    alterados = atualizar_linhas(verificaveis, entradas)
     if tem_git:
         do_git, confirmar = _verificacoes_do_git(
             pasta, nome, secoes=secoes, tags=tags, cards=verificaveis, entradas=entradas,
-            prefixo=projeto.prefixo_cards,
+            leitura=leitura,
         )
+        for card in confirmar:
+            card.changelog_confirmado = True
         if tags_observadas is None:
             do_git[0] = indisponivel("tags", "não foi possível consultar as tags do repositório")
         verificacoes += do_git
@@ -789,7 +870,7 @@ def verificar_pasta(  # pylint: disable=too-many-locals
             versao.versao for versao in ler_changelog(texto, tags) if versao.versao is not None
         )
     resultado.observar_atividade(tags_observadas, head, versoes_publicadas)
-    return resultado, confirmar
+    return resultado, list({id(c): c for c in alterados + confirmar}.values())
 
 
 # Projeto só com repositório
@@ -812,6 +893,10 @@ def verificar_remoto(  # pylint: disable=too-many-locals
         resultado.observar_atividade(tags, None, None)
         return resultado
     formato, secoes = verificar_formato(texto)
+    verificaveis = cards_verificados(cards, projeto)
+    entradas = EntradasDoProjeto.do(projeto).de(texto)
+    # Os cards são do banco: a linha atualizada é gravada por quem chamou.
+    atualizar_linhas(verificaveis, entradas)
     versoes = VersoesLidas(
         changelog=next((s.versao for s in secoes if s.versao), None),
         tag=ultima_tag_semver(tags),
@@ -831,9 +916,7 @@ def verificar_remoto(  # pylint: disable=too-many-locals
         verificar_versao(versoes, manifesto_ausente=ausente),
         verificar_tags(secoes, tags),
         indisponivel("atraso", SEM_PASTA),
-        verificar_cards(
-            cards_verificados(cards, projeto), Entradas.de(texto, projeto.prefixo_cards)
-        ),
+        verificar_cards(verificaveis, entradas),
         indisponivel("pendente", SEM_PASTA),
     ]
     resultado = ResultadoVerificacao(

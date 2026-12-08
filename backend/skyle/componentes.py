@@ -43,6 +43,9 @@ class VisaoComponente:  # pylint: disable=too-many-instance-attributes
     criado_em: datetime
     # Prefixo das citações dos cards nos commits e no CHANGELOG (o do projeto).
     prefixo_cards: str | None = None
+    prefixo_cards_desde: datetime | None = None
+    # "Manifestos ignorados" do projeto (JSON), relativos à pasta do componente.
+    manifestos_ignorados: str = "[]"
 
 
 def listar(sessao: Session, projeto_id: int) -> list[Componente]:
@@ -84,6 +87,8 @@ def visao(projeto: Projeto, componente: Componente) -> VisaoComponente:
         manifesto_versao=componente.manifesto_versao,
         criado_em=projeto.criado_em,
         prefixo_cards=projeto.prefixo_cards,
+        prefixo_cards_desde=projeto.prefixo_cards_desde,
+        manifestos_ignorados=projeto.manifestos_ignorados,
     )
 
 

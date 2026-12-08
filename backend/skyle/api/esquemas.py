@@ -40,6 +40,19 @@ VisiveisConcluido = Annotated[int, Field(ge=1, le=200)]
 VarianteIlha = Annotated[int, Field(ge=0, le=2)]
 # Prefixo das citações dos cards (`SK` → `SK-24`); vazio volta para `#24`.
 PrefixoCards = Annotated[str, StringConstraints(pattern=r"^(|[A-Za-z][A-Za-z0-9]{0,9}-?)$")]
+MotivoDispensa = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+
+
+def _lista_do_json(valor) -> list[str]:
+    """Lista de textos guardada em JSON (vazia se o JSON for inválido)."""
+    if isinstance(valor, str):
+        try:
+            valor = json.loads(valor or "[]")
+        except ValueError:
+            return []
+    if not isinstance(valor, list):
+        return []
+    return [item for item in valor if isinstance(item, str) and item.strip()]
 
 
 def _caminho_relativo(texto: str) -> str:
@@ -225,6 +238,8 @@ class ProjetoEditar(_Edicao):
     modelo_pipeline: Literal["generico", "stawix-pipeline"] | None = None
     variante_ilha: VarianteIlha | None = None
     prefixo_cards: PrefixoCards | None = None
+    # Manifestos fora da comparação de versões (subpastas que são outros projetos).
+    manifestos_ignorados: list[CaminhoRelativo] | None = Field(default=None, max_length=20)
 
 
 class ProjetoLeitura(_Leitura):
@@ -256,6 +271,12 @@ class ProjetoLeitura(_Leitura):
     modelo_pipeline: str | None = None
     variante_ilha: int | None = None
     prefixo_cards: str | None = None
+    manifestos_ignorados: list[str] = Field(default_factory=list)
+
+    @field_validator("manifestos_ignorados", mode="before")
+    @classmethod
+    def _ignorados_do_json(cls, valor):
+        return _lista_do_json(valor)
 
 
 class ProjetoComIlha(ProjetoLeitura):
@@ -382,6 +403,8 @@ class CardEditar(_Edicao):
     posicao: int | None = Field(default=None, ge=0)
     changelog_linha: str | None = None
     changelog_dispensado: bool | None = None
+    # Motivo curto do "Sem entrada no CHANGELOG"; some quando a opção é desmarcada.
+    changelog_dispensa_motivo: MotivoDispensa | None = None
     # Substitui a checklist (os passos que continuam iguais mantêm o "concluído").
     passos: list[str] | None = Field(default=None, max_length=50)
 
@@ -413,6 +436,7 @@ class CardLeitura(_Leitura):
     changelog_linha: str | None
     changelog_confirmado: bool
     changelog_dispensado: bool = False
+    changelog_dispensa_motivo: str | None = None
     criado_em: datetime
     iniciado_em: datetime | None
     em_testes_em: datetime | None
@@ -426,14 +450,7 @@ class CardLeitura(_Leitura):
     @field_validator("testar", mode="before")
     @classmethod
     def _testar_do_json(cls, valor):
-        if isinstance(valor, str):
-            try:
-                valor = json.loads(valor or "[]")
-            except ValueError:
-                return []
-        if not isinstance(valor, list):
-            return []
-        return [item for item in valor if isinstance(item, str) and item.strip()]
+        return _lista_do_json(valor)
 
 
 # Bugs

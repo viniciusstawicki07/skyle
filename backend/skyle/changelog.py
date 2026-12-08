@@ -15,7 +15,7 @@ import re
 import unicodedata
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from skyle import referencias
 
@@ -72,10 +72,16 @@ def categoria(nome: str) -> tuple[str, Idioma | None]:
 
 
 class ItemChangelog(BaseModel):
-    """Uma entrada; `cards` são os números citados como (#N)."""
+    """Uma entrada; `cards` são os números citados como (#N), ou (SK-N) com prefixo.
+
+    Só para a verificação (fora da API): `cards_sem_prefixo` são os `#N` citados num projeto
+    com prefixo (cards antigos ou issues) e `linha` é a entrada como está no arquivo.
+    """
 
     texto: str
     cards: list[int]
+    cards_sem_prefixo: list[int] = Field(default_factory=list, exclude=True)
+    linha: str = Field(default="", exclude=True)
 
 
 class GrupoChangelog(BaseModel):
@@ -102,9 +108,18 @@ def _item(texto: str, prefixo: str | None) -> ItemChangelog:
         for grupo in referencias.lista_entre_parenteses(prefixo).findall(texto)
         for numero in referencias.numeros(grupo, prefixo)
     ]
+    antigos: list[int] = []
+    if referencias.normalizar(prefixo):
+        antigos = [
+            numero
+            for grupo in referencias.lista_entre_parenteses(prefixo).findall(texto)
+            for numero in referencias.numeros(grupo, None)
+        ]
     return ItemChangelog(
         texto=referencias.lista_no_fim(prefixo).sub("", texto).strip(),
         cards=list(dict.fromkeys(cards)),
+        cards_sem_prefixo=list(dict.fromkeys(antigos)),
+        linha=f"- {texto.strip()}",
     )
 
 

@@ -12,12 +12,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Configurações › Agentes › Conectar o Antigravity: trecho pronto para o arquivo global `~/.gemini/config/mcp_config.json`, com `serverUrl` e cabeçalho `Authorization`; a documentação do Antigravity não prevê variável de ambiente nos cabeçalhos, então o trecho leva um marcador no lugar do token, que nunca vai para o `.agents/mcp_config.json` do projeto (#2, #174).
 - Hooks de presença do Antigravity (`SessionStart`, `PreToolUse`, `PostToolUse` e `Stop`) no arquivo global `~/.gemini/config/hooks.json`, num grupo `skyle-presenca` que preserva os outros. Os instaladores ganham `antigravity` e `todos` (Windows com `-Simular`; POSIX simula sem `--apply`); os scripts de presença aceitam `antigravity` com as mesmas regras de segurança e respondem em stdout o `{"decision":"allow"}` que o Antigravity pede, sem aprovar nem bloquear nada (#2, #174).
 - Guias de agentes e de hooks (pt e en) com a instalação do Antigravity, o que ele lê de instruções (`AGENTS.md`, `GEMINI.md`, `.agents/rules`) e de skills (`.agents/skills`), e o modelo de issue "teste de agente" com a conferência da presença (#2, #174).
+- "Manifestos ignorados" em Configurações do projeto e motivo curto no "Sem entrada no CHANGELOG" do card, que aparece no detalhe (migração 0025) (#4, SK-186).
 
 ### Changed
 
 - Configurações › Uso mostra a fonte do Antigravity como indisponível: o `transcript.jsonl` não tem formato documentado e não traz o modelo nem a pasta de trabalho; do Antigravity, o Skyle mostra a presença e as chamadas do MCP, sem preço cadastrado (#2, #174).
 - A presença lê também os campos em camelCase dos hooks (`hookEventName`, `conversationId`, `toolCall`), sem guardar prompt, argumentos nem o caminho do transcrito (#2, #174).
 - README: os instaladores não têm assinatura de código; o `SHA256SUMS` confere se o arquivo baixado é o gerado pelo GitHub Actions, mas não substitui a assinatura (#173).
+
+### Fixed
+
+- Verificações do CHANGELOG sem avisos falsos, para qualquer projeto: os manifestos listados em "Manifestos ignorados" ficam fora da comparação de versões, e o aviso de um manifesto de subpasta que diverge tem o botão "Ignorar este manifesto"; seções mais antigas que a primeira tag aparecem recolhidas como histórico, sem aviso "sem tag"; com o prefixo de cards ligado, os cards anteriores a ele valem também como `#N`, e listas como `(#12, SK-24)` são lidas; a linha guardada no card é atualizada quando muda no arquivo e a entrada ainda cita o card; num branch fora do principal, a linha commitada aparece como "no branch <nome>, ainda não está no main" em vez de "aguardando commit" (#4, SK-186).
 
 ## [1.7.0] - 2026-12-03
 

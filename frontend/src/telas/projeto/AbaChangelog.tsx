@@ -102,7 +102,15 @@ export function AbaChangelog({ projeto, aoTrocarAba }: AbaChangelogProps) {
   const [componente, setComponente] = useState<number | null>(multirepo ? componentes[0].id : null)
   const [changelog] = useRecurso(`${projeto.slug}${SEPARADOR}${componente ?? ''}`, buscarChangelog)
   const [cards] = useRecurso(projeto.slug, buscarCards)
-  const [verificacao] = useRecurso(projeto.slug, buscarVerificacao)
+  const [verificacao, verificarDeNovo] = useRecurso(projeto.slug, buscarVerificacao)
+  // Lista local: cada "Ignorar este manifesto" soma ao que já foi ignorado nesta tela.
+  const [ignorados, setIgnorados] = useState<string[]>(() => projeto.manifestos_ignorados ?? [])
+  const ignorarManifesto = async (arquivo: string) => {
+    const lista = [...new Set([...ignorados, arquivo])].sort()
+    await api.editarProjeto(projeto.slug, { manifestos_ignorados: lista })
+    setIgnorados(lista)
+    verificarDeNovo()
+  }
   const porNumero = new Map(cards.estado === 'pronto' ? cards.dados.map((c) => [c.numero, c] as const) : [])
   const doProjeto = verificacao.estado === 'pronto' ? verificacao.dados : null
   const escolhido = doProjeto ? doComponente(doProjeto, componente) : null
@@ -129,7 +137,12 @@ export function AbaChangelog({ projeto, aoTrocarAba }: AbaChangelogProps) {
           )}
         </div>
       )}
-      {resultado && <PainelVerificacoes resultado={resultado} cards={porNumero} aoTrocarAba={aoTrocarAba} />}
+      {resultado && <PainelVerificacoes
+          resultado={resultado}
+          cards={porNumero}
+          aoTrocarAba={aoTrocarAba}
+          aoIgnorarManifesto={ignorarManifesto}
+        />}
     </>
   )
 

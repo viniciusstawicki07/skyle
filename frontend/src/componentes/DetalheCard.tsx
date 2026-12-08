@@ -108,27 +108,45 @@ function ComponenteDoCard({ card, aoMudar }: { card: Card; aoMudar: () => void }
   )
 }
 
-/** Linha do CHANGELOG do card, com o estado e a opção "não precisa de entrada". */
+/** Linha do CHANGELOG do card, com o estado e a opção "Sem entrada no CHANGELOG" (com motivo). */
 function ChangelogDoCard({ card, aoMudar }: { card: Card; aoMudar: () => void }) {
   // Valor marcado enquanto a API não devolve o card atualizado; depois vale o do card.
   const [marcado, setMarcado] = useState<{ cardId: number; valor: boolean } | null>(null)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [motivo, setMotivo] = useState<{ cardId: number; texto: string } | null>(null)
+  const idMotivo = useId()
   const dispensado = marcado?.cardId === card.id ? marcado.valor : Boolean(card.changelog_dispensado)
+  const motivoSalvo = card.changelog_dispensa_motivo ?? ''
+  const motivoAtual = motivo?.cardId === card.id ? motivo.texto : motivoSalvo
 
-  const alternar = async (valor: boolean) => {
-    setMarcado({ cardId: card.id, valor })
+  const enviar = async (campos: { changelog_dispensado?: boolean; changelog_dispensa_motivo?: string | null }) => {
     setSalvando(true)
     setErro(null)
     try {
-      await api.editarCard(card.id, { changelog_dispensado: valor })
+      await api.editarCard(card.id, campos)
       aoMudar()
-    } catch (motivo) {
-      setMarcado(null)
-      setErro(motivo instanceof Error ? motivo.message : t("comum.naoFoiPossivelSalvar.texto"))
+      return true
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : t("comum.naoFoiPossivelSalvar.texto"))
+      return false
     } finally {
       setSalvando(false)
     }
+  }
+
+  const alternar = async (valor: boolean) => {
+    setMarcado({ cardId: card.id, valor })
+    const campos = valor
+      ? { changelog_dispensado: true, changelog_dispensa_motivo: motivoAtual.trim() || null }
+      : { changelog_dispensado: false }
+    if (!(await enviar(campos))) setMarcado(null)
+    if (!valor) setMotivo(null)
+  }
+
+  const salvarMotivo = async () => {
+    if (!dispensado || motivoAtual.trim() === motivoSalvo) return
+    await enviar({ changelog_dispensa_motivo: motivoAtual.trim() || null })
   }
 
   return (
@@ -143,6 +161,7 @@ function ChangelogDoCard({ card, aoMudar }: { card: Card; aoMudar: () => void })
           )
         )}
         {dispensado && <span className="etiqueta etiqueta--neutra">{t("componentes.detalheCard.naoPrecisaDeEntrada.texto")}</span>}
+        {dispensado && motivoSalvo && <span className="detalhe-card__dispensa-motivo">{motivoSalvo}</span>}
       </div>
       {card.changelog_linha ? (
         <code>{card.changelog_linha}</code>
@@ -157,6 +176,26 @@ function ChangelogDoCard({ card, aoMudar }: { card: Card; aoMudar: () => void })
           onChange={(evento) => void alternar(evento.target.checked)}
         />
         {t("componentes.detalheCard.naoPrecisaDeEntradaExTarefaSoDeDocumentacao.texto")}</label>
+      {dispensado && (
+        <label className="detalhe-card__motivo" htmlFor={idMotivo}>
+          {t("componentes.detalheCard.motivoSemEntrada.texto")}
+          <input
+            id={idMotivo}
+            value={motivoAtual}
+            maxLength={120}
+            disabled={salvando}
+            placeholder={t("componentes.detalheCard.motivoSemEntradaExemplo.texto")}
+            onChange={(evento) => setMotivo({ cardId: card.id, texto: evento.target.value })}
+            onBlur={() => void salvarMotivo()}
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter') {
+                evento.preventDefault()
+                void salvarMotivo()
+              }
+            }}
+          />
+        </label>
+      )}
       {erro && (
         <p className="aviso-erro" role="alert">
           {erro}

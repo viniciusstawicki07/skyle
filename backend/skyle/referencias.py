@@ -42,18 +42,33 @@ def citacao(prefixo: str | None) -> re.Pattern[str]:
     return re.compile(r"(?:^|(?<=[\s(\[{,;:]))" + _uma(prefixo) + r"\b", re.IGNORECASE)
 
 
+def _item_da_lista(prefixo: str | None) -> str:
+    """Um item de lista entre parênteses, sem grupo. Com prefixo, `#N` também entra na lista
+    (`(#12, SK-24)` cita a issue 12 e o card 24), mas só `SK-N` conta como card."""
+    uma = _uma(prefixo).replace("(?P<n>", "(?:")
+    if normalizar(prefixo):
+        return rf"(?:{uma}|#\d{{1,9}})"
+    return uma
+
+
 @lru_cache(maxsize=64)
 def lista_entre_parenteses(prefixo: str | None) -> re.Pattern[str]:
-    """`(#24)`, `(#24, #25)`, `(#12 #13 #14)` ou o mesmo com o prefixo."""
-    uma = _uma(prefixo).replace("(?P<n>", "(?:")
+    """`(#24)`, `(#24, #25)`, `(#12 #13 #14)` ou o mesmo com o prefixo (e `(#12, SK-24)`)."""
+    uma = _item_da_lista(prefixo)
     return re.compile(rf"\(({uma}(?:\s*[,\s]\s*{uma})*)\)", re.IGNORECASE)
 
 
 @lru_cache(maxsize=64)
 def lista_no_fim(prefixo: str | None) -> re.Pattern[str]:
-    """A mesma lista no fim da linha, para tirá-la do texto mostrado."""
-    uma = _uma(prefixo).replace("(?P<n>", "(?:")
-    return re.compile(rf"\s*\({uma}(?:\s*[,\s]\s*{uma})*\)\s*$", re.IGNORECASE)
+    """A mesma lista no fim da linha, para tirá-la do texto mostrado. Com prefixo, só sai a
+    lista que cita algum card (`(#12)` sozinho é uma issue e continua no texto)."""
+    uma = _item_da_lista(prefixo)
+    exige_card = ""
+    if prefixo := normalizar(prefixo):
+        exige_card = rf"(?=[^)]*{re.escape(prefixo)}-\d)"
+    return re.compile(
+        rf"\s*\({exige_card}{uma}(?:\s*[,\s]\s*{uma})*\)\s*$", re.IGNORECASE
+    )
 
 
 def numeros(texto: str, prefixo: str | None) -> list[int]:

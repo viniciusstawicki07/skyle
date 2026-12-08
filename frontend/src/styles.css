@@ -2435,6 +2435,12 @@ code,
   overflow-y: auto;
 }
 
+/* Itens informativos (histórico, branch): recolhidos, sem pedir correção. */
+.verificacao__grupo { font-size: 12px; color: var(--sk-texto-3); }
+.verificacao__item--manifesto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.verificacao__grupo summary { cursor: pointer; width: fit-content; }
+.verificacao__grupo .verificacao__itens { margin-top: 4px; }
+
 .verificacao__item {
   display: block;
   font-size: 12px;
@@ -2489,6 +2495,9 @@ code,
 .detalhe-card__changelog-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .detalhe-card__dispensar { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sk-texto-2); }
 .detalhe-card__changelog-vazio { margin: 0; font-size: 13px; color: var(--sk-texto-3); }
+.detalhe-card__dispensa-motivo { font-size: 12px; color: var(--sk-texto-2); overflow-wrap: anywhere; }
+.detalhe-card__motivo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--sk-texto-2); }
+.detalhe-card__motivo input { max-width: 100%; }
 
 .changelog__topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
 .changelog__topo a { margin-left: auto; font-weight: 600; }

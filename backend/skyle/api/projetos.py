@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, Query, Request, Response, status
 from sqlmodel import Session, col, select
 
@@ -183,7 +185,17 @@ def editar_projeto(
         raise conflito("projeto tem cards; o modo ideia não tem kanban")
     if "prefixo_cards" in alteracoes:
         alteracoes["prefixo_cards"] = referencias.normalizar(alteracoes["prefixo_cards"])
+        # Os cards criados antes do prefixo continuam valendo como `#N` na verificação.
+        if alteracoes["prefixo_cards"] is None:
+            projeto.prefixo_cards_desde = None
+        elif alteracoes["prefixo_cards"] != projeto.prefixo_cards:
+            projeto.prefixo_cards_desde = agora()
         # As citações do CHANGELOG mudam de formato: a verificação lê de novo.
+        request.app.state.verificador.esquecer(projeto.id)
+    if "manifestos_ignorados" in alteracoes:
+        alteracoes["manifestos_ignorados"] = json.dumps(
+            sorted(set(alteracoes["manifestos_ignorados"] or [])), ensure_ascii=False
+        )
         request.app.state.verificador.esquecer(projeto.id)
     for campo, valor in alteracoes.items():
         setattr(projeto, campo, valor)

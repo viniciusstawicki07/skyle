@@ -6,7 +6,13 @@ import { t, idiomaAtual, mensagensDinamicas } from '../../i18n/idioma.ts'
 // para colar no Claude ou no Codex.
 
 import { useId, useState } from 'react'
-import type { Card, EstadoVerificacao, ResultadoVerificacao } from '../../api/tipos.ts'
+import type {
+  Card,
+  EstadoVerificacao,
+  GrupoItemVerificado,
+  ItemVerificado,
+  ResultadoVerificacao,
+} from '../../api/tipos.ts'
 import { SeloChangelog } from '../../componentes/SeloChangelog.tsx'
 import type { Aba } from '../../rotas.ts'
 import { tempoRelativo } from '../../util/tempo.ts'
@@ -16,6 +22,8 @@ interface PainelVerificacoesProps {
   resultado: ResultadoVerificacao
   cards: Map<number, Card>
   aoTrocarAba: (aba: Aba) => void
+  /** Acrescenta o manifesto a "Manifestos ignorados" e verifica de novo. */
+  aoIgnorarManifesto?: (arquivo: string) => Promise<void>
 }
 
 const SIMBOLO: Record<EstadoVerificacao, string> = mensagensDinamicas(() => ({ ok: '✓', aviso: '!', erro: t("projeto.painelVerificacoes.valor.texto"), indisponivel: '–' }))
@@ -24,6 +32,12 @@ const NOME_DO_ESTADO: Record<EstadoVerificacao, string> = mensagensDinamicas(() 
   aviso: 'aviso',
   erro: 'erro',
   indisponivel: t("projeto.painelVerificacoes.indisponivel.texto"),
+}))
+
+const GRUPOS: GrupoItemVerificado[] = ['historico', 'branch']
+const TITULO_DO_GRUPO: Record<GrupoItemVerificado, string> = mensagensDinamicas(() => ({
+  historico: t('projeto.painelVerificacoes.grupoHistorico.texto'),
+  branch: t('projeto.painelVerificacoes.grupoBranch.texto'),
 }))
 
 /** "4 ok, 2 avisos" para o painel recolhido, na ordem ok, aviso, erro, indisponível. */
@@ -35,7 +49,96 @@ function resumoDasVerificacoes(resultado: ResultadoVerificacao): string {
   return new Intl.ListFormat(idiomaAtual(), { style: 'short', type: 'unit' }).format(partes)
 }
 
-export function PainelVerificacoes({ resultado, cards, aoTrocarAba }: PainelVerificacoesProps) {
+/** "Ignorar este manifesto" no item de um manifesto de subpasta que diverge. */
+function IgnorarManifesto({ arquivo, texto, aoIgnorar }: {
+  arquivo: string
+  texto: string
+  aoIgnorar: (arquivo: string) => Promise<void>
+}) {
+  const [estado, setEstado] = useState<'livre' | 'salvando' | 'feito' | { erro: string }>('livre')
+  const ignorar = async () => {
+    setEstado('salvando')
+    try {
+      await aoIgnorar(arquivo)
+      setEstado('feito')
+    } catch (falha) {
+      setEstado({ erro: falha instanceof Error ? falha.message : t("comum.naoFoiPossivelSalvar.texto") })
+    }
+  }
+  return (
+    <li className="verificacao__item verificacao__item--manifesto">
+      <span className="mono">{texto}</span>
+      {estado === 'feito' ? (
+        <span role="status">{t('projeto.painelVerificacoes.manifestoIgnorado.texto', { manifesto: arquivo })}</span>
+      ) : (
+        <button
+          type="button"
+          className="botao-claro botao-pequeno"
+          disabled={estado === 'salvando'}
+          aria-label={t('projeto.painelVerificacoes.ignorarManifestoRotulo.texto', { manifesto: arquivo })}
+          onClick={() => void ignorar()}
+        >
+          {t('projeto.painelVerificacoes.ignorarManifesto.texto')}
+        </button>
+      )}
+      {typeof estado === 'object' && <span className="aviso-erro" role="alert">{estado.erro}</span>}
+    </li>
+  )
+}
+
+/** Itens de uma verificação: cards e commits viram links para a aba deles. */
+function ListaDeItens({ itens, cards, aoTrocarAba, aoIgnorarManifesto }: {
+  itens: ItemVerificado[]
+  cards: Map<number, Card>
+  aoTrocarAba: (aba: Aba) => void
+  aoIgnorarManifesto?: (arquivo: string) => Promise<void>
+}) {
+  return (
+    <ul className="verificacao__itens">
+      {itens.map((item, indice) => {
+        if (item.manifesto && aoIgnorarManifesto) {
+          return <IgnorarManifesto key={indice} arquivo={item.manifesto} texto={item.texto} aoIgnorar={aoIgnorarManifesto} />
+        }
+        const card = item.card !== null ? cards.get(item.card) : undefined
+        if (card) {
+          return (
+            <li key={indice}>
+              <button
+                type="button"
+                className="verificacao__item verificacao__item--link"
+                title={card.titulo}
+                onClick={() => aoTrocarAba(card.tipo === 'bug' ? 'bugs' : 'kanban')}
+              >
+                {item.texto}
+              </button>
+            </li>
+          )
+        }
+        if (item.hash) {
+          return (
+            <li key={indice}>
+              <button
+                type="button"
+                className="verificacao__item verificacao__item--link mono"
+                title={t("projeto.painelVerificacoes.abrirAAbaCommits.texto")}
+                onClick={() => aoTrocarAba('commits')}
+              >
+                {item.texto}
+              </button>
+            </li>
+          )
+        }
+        return (
+          <li key={indice} className="verificacao__item">
+            {item.texto}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function PainelVerificacoes({ resultado, cards, aoTrocarAba, aoIgnorarManifesto }: PainelVerificacoesProps) {
   const [copiado, setCopiado] = useState<'sim' | 'falhou' | null>(null)
   const temPendencia = pendencias(resultado).length > 0
   // Recolhido por padrão: o selo e o resumo bastam; a lista abre ao clicar no título.
@@ -93,46 +196,26 @@ export function PainelVerificacoes({ resultado, cards, aoTrocarAba }: PainelVeri
                 <span className="sr-only">{` (${NOME_DO_ESTADO[verificacao.estado]}): `}</span>
                 <span className="verificacao__mensagem">{verificacao.mensagem}</span>
               </div>
-              {verificacao.itens.length > 0 && (
-                <ul className="verificacao__itens">
-                  {verificacao.itens.map((item, indice) => {
-                    const card = item.card !== null ? cards.get(item.card) : undefined
-                    if (card) {
-                      return (
-                        <li key={indice}>
-                          <button
-                            type="button"
-                            className="verificacao__item verificacao__item--link"
-                            title={card.titulo}
-                            onClick={() => aoTrocarAba(card.tipo === 'bug' ? 'bugs' : 'kanban')}
-                          >
-                            {item.texto}
-                          </button>
-                        </li>
-                      )
-                    }
-                    if (item.hash) {
-                      return (
-                        <li key={indice}>
-                          <button
-                            type="button"
-                            className="verificacao__item verificacao__item--link mono"
-                            title={t("projeto.painelVerificacoes.abrirAAbaCommits.texto")}
-                            onClick={() => aoTrocarAba('commits')}
-                          >
-                            {item.texto}
-                          </button>
-                        </li>
-                      )
-                    }
-                    return (
-                      <li key={indice} className="verificacao__item">
-                        {item.texto}
-                      </li>
-                    )
-                  })}
-                </ul>
+              {verificacao.itens.some((item) => !item.grupo) && (
+                <ListaDeItens
+                  itens={verificacao.itens.filter((item) => !item.grupo)}
+                  cards={cards}
+                  aoTrocarAba={aoTrocarAba}
+                  aoIgnorarManifesto={aoIgnorarManifesto}
+                />
               )}
+              {GRUPOS.map((grupo) => {
+                const doGrupo = verificacao.itens.filter((item) => item.grupo === grupo)
+                if (doGrupo.length === 0) return null
+                return (
+                  <details key={grupo} className="verificacao__grupo">
+                    <summary>{t('projeto.painelVerificacoes.grupoComQuantidade.texto', {
+                      titulo: TITULO_DO_GRUPO[grupo], quantidade: doGrupo.length,
+                    })}</summary>
+                    <ListaDeItens itens={doGrupo} cards={cards} aoTrocarAba={aoTrocarAba} />
+                  </details>
+                )
+              })}
             </div>
           </li>
         ))}

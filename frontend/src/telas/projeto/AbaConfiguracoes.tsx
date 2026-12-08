@@ -37,6 +37,16 @@ type Valores = {
   prefixo_cards: string
   /** '' usa a variante automática, que sai do id do projeto. */
   variante_ilha: string
+  /** Um caminho por linha. */
+  manifestos_ignorados: string
+}
+
+/** Caminhos de "Manifestos ignorados", um por linha, sem repetir e em ordem. */
+function listaDeIgnorados(texto: string): string[] {
+  const caminhos = texto
+    .split(/[\n,]/)
+    .map((linha) => linha.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''))
+  return [...new Set(caminhos.filter(Boolean))].sort()
 }
 
 const buscarVerificacao = (slug: string, sinal: AbortSignal): Promise<ResultadoVerificacao> =>
@@ -61,6 +71,7 @@ function valoresDe(projeto: Projeto): Valores {
     manifesto_versao: projeto.manifesto_versao ?? '',
     prefixo_cards: projeto.prefixo_cards ?? '',
     variante_ilha: projeto.variante_ilha == null ? '' : String(projeto.variante_ilha),
+    manifestos_ignorados: (projeto.manifestos_ignorados ?? []).join('\n'),
   }
 }
 
@@ -86,12 +97,17 @@ function alteracoes(projeto: Projeto, valores: Valores): CamposProjeto {
     prefixo_cards: opcional(valores.prefixo_cards.toUpperCase().replace(/-+$/, '')),
     variante_ilha: valores.variante_ilha === '' ? null : Number(valores.variante_ilha),
   }
-  return Object.fromEntries(
+  const mudou = Object.fromEntries(
     Object.entries(novos).filter(([campo, valor]) => {
       const padrao = campo === 'ai_memory' ? false : campo === 'modelo_pipeline' ? 'generico' : null
       return (projeto[campo as keyof Projeto] ?? padrao) !== valor
     }),
   ) as CamposProjeto
+  const ignorados = listaDeIgnorados(valores.manifestos_ignorados)
+  if (ignorados.join('\n') !== [...(projeto.manifestos_ignorados ?? [])].sort().join('\n')) {
+    mudou.manifestos_ignorados = ignorados
+  }
+  return mudou
 }
 
 export function AbaConfiguracoes({ projeto, workspaces, aoSalvar }: AbaConfiguracoesProps) {
@@ -235,6 +251,24 @@ export function AbaConfiguracoes({ projeto, workspaces, aoSalvar }: AbaConfigura
             <span id="ajuda-manifesto" className="texto-apoio">{t("frases.configuracoes.vazioUsaADeteccaoAutomaticaAVerificacaoDo", { valor: versoes && versoes.manifestos.length > 1
                 ? `Encontrados: ${versoes.manifestos.map((m) => `${m.arquivo} (${m.versao})`).join(', ')}. `
                 : '' })}</span>
+          </label>
+        )}
+        {projeto.modo !== 'ideia' && (
+          <label>
+            {t("projeto.configuracoes.manifestosIgnorados.texto")}<textarea
+              rows={2}
+              value={valores.manifestos_ignorados}
+              onChange={mudar('manifestos_ignorados')}
+              className="mono"
+              placeholder={t("projeto.configuracoes.manifestosIgnoradosExemplo.texto")}
+              aria-describedby="ajuda-manifestos-ignorados"
+            />
+            <span id="ajuda-manifestos-ignorados" className="texto-apoio">
+              {t("projeto.configuracoes.manifestosIgnoradosAjuda.texto")}
+              {versoes?.manifestos.some((m) => m.ignorado) && ` ${t("projeto.configuracoes.manifestosForaDaComparacao.texto", {
+                lista: versoes.manifestos.filter((m) => m.ignorado).map((m) => m.arquivo).join(', '),
+              })}`}
+            </span>
           </label>
         )}
         {projeto.modo !== 'ideia' && (

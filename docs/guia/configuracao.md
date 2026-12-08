@@ -100,11 +100,11 @@ O servidor confere o `CHANGELOG.md` de cada projeto sozinho, sem gastar tokens d
 | Verificação | Alerta quando |
 | --- | --- |
 | Formato | Fora do Keep a Changelog: sem `[Unreleased]`, arquivo ilegível, seções fora de ordem, data inválida ou versão fora do SemVer (erro); categoria fora das seis padrão, seção vazia ou títulos em dois idiomas (aviso) |
-| Versão | Última versão do CHANGELOG, versão do manifesto e última tag SemVer não conferem (erro); tag atrás da versão vira aviso "falta rodar o git tag" |
-| Tags | Tag sem seção no CHANGELOG (erro) ou seção publicada sem tag (aviso) |
+| Versão | Última versão do CHANGELOG, versão do manifesto e última tag SemVer não conferem (erro); tag atrás da versão vira aviso "falta rodar o git tag". Os manifestos de **Configurações do projeto › Manifestos ignorados** ficam fora da comparação. Quando o manifesto de uma subpasta diverge (outro projeto, como um site de documentação), o aviso traz o botão **Ignorar este manifesto**, que o acrescenta à lista |
+| Tags | Tag sem seção no CHANGELOG (erro) ou seção publicada sem tag (aviso). Seções mais antigas que a primeira tag são histórico: aparecem recolhidas, sem aviso |
 | Atraso | Commits em código depois do último commit que alterou o CHANGELOG; merge, `chore(release)` e commits só em `docs/`, testes ou `.md` não contam (aviso) |
-| Cards | Card em "Em testes" ou "Concluído" sem entrada no arquivo (aviso). "Não precisa de entrada", no detalhe do card, tira o card da verificação |
-| Pendente de commit | A linha do `skyle_done` está no CHANGELOG da pasta, mas não no do HEAD (aviso). Quando chega ao HEAD, o card fica "confirmado" |
+| Cards | Card em "Em testes" ou "Concluído" sem entrada no arquivo (aviso). "Sem entrada no CHANGELOG", no detalhe do card, com um motivo curto opcional, tira o card da verificação. Se a linha guardada no card mudou no arquivo, mas a entrada ainda cita o card, a verificação passa e a linha guardada é atualizada. Com o prefixo dos cards ligado, os cards criados antes dele valem também como `#N` |
+| Pendente de commit | A linha do `skyle_done` está no CHANGELOG da pasta, mas não no do HEAD (aviso). Quando chega ao HEAD, o card fica "confirmado". Num branch que não é o principal, a linha já commitada aparece recolhida como "no branch <nome>, ainda não está no main", sem aviso, e o card só fica confirmado quando ela chega ao principal |
 
 O CHANGELOG pode estar em português: `[Não lançado]`, `[Não publicado]` e `[Não lançada]` valem como `[Unreleased]`, e Adicionado, Alterado/Modificado, Obsoleto/Descontinuado, Removido, Corrigido e Segurança, como as categorias padrão. Misturar os dois idiomas no mesmo arquivo é aviso, não erro.
 

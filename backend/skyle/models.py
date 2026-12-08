@@ -180,6 +180,11 @@ class Projeto(SQLModel, table=True):
     # Prefixo das citações dos cards nos commits e no CHANGELOG (`SK` → `SK-24`); None usa
     # `#24`. Num repositório público, `#N` é a issue N do GitHub (veja skyle.referencias).
     prefixo_cards: str | None = Field(default=None, max_length=10)
+    # Quando o prefixo foi ligado: os cards criados antes valem também como `#N` (#4).
+    prefixo_cards_desde: datetime | None = Field(default=None, sa_type=DataHoraUTC)
+    # Manifestos fora da comparação de versões (JSON com caminhos relativos), como o de
+    # uma subpasta que é outro projeto (#4).
+    manifestos_ignorados: str = "[]"
     criado_em: datetime = Field(default_factory=agora, sa_type=DataHoraUTC)
 
 
@@ -265,6 +270,8 @@ class Card(SQLModel, table=True):
     changelog_confirmado: bool = False
     # "Não precisa de entrada" (ex.: tarefa só de documentação): fora da verificação.
     changelog_dispensado: bool = False
+    # Motivo curto do "Sem entrada no CHANGELOG", mostrado no detalhe do card (#4).
+    changelog_dispensa_motivo: str | None = Field(default=None, max_length=120)
     criado_em: datetime = Field(default_factory=agora, sa_type=DataHoraUTC)
     iniciado_em: datetime | None = Field(default=None, sa_type=DataHoraUTC)
     em_testes_em: datetime | None = Field(default=None, sa_type=DataHoraUTC)

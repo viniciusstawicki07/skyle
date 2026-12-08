@@ -174,6 +174,10 @@ def editar_card(card: CardDep, dados: CardEditar, sessao: SessaoDep):
     if "componente_id" in alteracoes:
         exigir_componente_do_projeto(sessao, projeto, alteracoes["componente_id"])
 
+    if alteracoes.get("changelog_dispensado") is False:
+        alteracoes["changelog_dispensa_motivo"] = None
+    elif "changelog_dispensa_motivo" in alteracoes:
+        alteracoes["changelog_dispensa_motivo"] = alteracoes["changelog_dispensa_motivo"] or None
     for campo, valor in alteracoes.items():
         setattr(card, campo, valor)
     if card.tipo == TipoCard.BUG and sessao.get(Bug, card.id) is None:
