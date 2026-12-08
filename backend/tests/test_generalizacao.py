@@ -90,7 +90,10 @@ def test_cadastro_mcp_sem_promessa_de_presenca_ou_uso(api):
     assert resposta.json() == {
         'id': 'assistente-exemplo', 'nome': 'Assistente Exemplo', 'presenca': False, 'uso': False
     }
-    assert len(api.get('/api/agentes').json()) == 3
+    agentes = api.get('/api/agentes').json()
+    assert len(agentes) == 4
+    assert {'id': 'antigravity', 'nome': 'Antigravity', 'presenca': True, 'uso': False} in agentes
+    assert api.post('/api/agentes', json={'nome': 'Antigravity'}).status_code == 409
     assert api.post('/api/agentes', json={'nome': 'Assistente Exemplo'}).status_code == 409
     for nome in ('voce', 'sistema', '   '):
         assert api.post('/api/agentes', json={'nome': nome}).status_code == 422
@@ -98,3 +101,6 @@ def test_cadastro_mcp_sem_promessa_de_presenca_ou_uso(api):
         assert identificar_agente('assistente-exemplo', '', sessao) == Ator('assistente-exemplo')
         with pytest.raises(ErroFerramenta):
             identificar_agente(None, 'sistema', sessao)
+    # Antigravity é agente pronto: pelo clientInfo ou pelo parâmetro, sem cadastro.
+    assert identificar_agente('Antigravity MCP Client', None) == Ator.ANTIGRAVITY
+    assert identificar_agente(None, 'antigravity') == Ator.ANTIGRAVITY

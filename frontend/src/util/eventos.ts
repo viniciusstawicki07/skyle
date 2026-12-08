@@ -47,7 +47,7 @@ export function eventoAlteraAguardando(evento: EventoDoWorkspace): boolean {
 }
 
 export function movimentoDoAgente(evento: EventoDoWorkspace): { id: number; mensagem: string } | null {
-  if (evento.ator !== 'claude' && evento.ator !== 'codex') return null
+  if (evento.ator !== 'claude' && evento.ator !== 'codex' && evento.ator !== 'antigravity') return null
   if (evento.card_id === null) return null
 
   const numero = evento.texto.match(/^#(\d+)/)?.[1]

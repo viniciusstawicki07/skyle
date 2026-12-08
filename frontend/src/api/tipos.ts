@@ -4,6 +4,8 @@
 export type TipoProjeto = 'web' | 'mobile' | 'desktop' | 'reverse' | 'infra' | 'jogo'
 export type ModoProjeto = 'pasta' | 'repo' | 'ideia'
 export type Ator = string
+/** Agentes com presença por hooks prontos no Skyle. */
+export type AgentePronto = 'claude' | 'codex' | 'antigravity'
 export type Coluna = 'todo' | 'doing' | 'testing' | 'done'
 export type Atividade = 'ativo' | 'pouco_movimento' | 'parado'
 export type TipoCard = 'feature' | 'bug' | 'tarefa'
@@ -358,7 +360,7 @@ export interface VersaoRecente {
 export interface PresencaAgente {
   projeto_id: number
   projeto_slug: string
-  agente: 'claude' | 'codex'
+  agente: AgentePronto
   card_id: number | null
   evento: string
   ferramenta: string | null
@@ -369,7 +371,7 @@ export interface PresencaAgente {
 
 // Status de conexão: último sinal de MCP e de hooks por agente (null = nunca)
 export interface StatusAgente {
-  agente: 'claude' | 'codex'
+  agente: AgentePronto
   mcp_em: string | null
   hooks_em: string | null
 }
@@ -713,7 +715,7 @@ export interface ModeloUso {
 }
 
 export interface LadoBenchmark {
-  agente: 'claude' | 'codex'
+  agente: AgentePronto
   n: number
   mediana_entrada: number | null
   mediana_saida: number | null

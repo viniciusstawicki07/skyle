@@ -59,14 +59,16 @@ class HookTest(unittest.TestCase):
         self.server.server_close()
         self.thread.join()
 
-    def executar(self, corpo=b"{}", agente="claude", env=None, script=None):
-        """Exige saída silenciosa e duração limitada."""
+    def executar(  # pylint: disable=too-many-arguments
+        self, corpo=b"{}", agente="claude", env=None, script=None, *, extras=(), saida=b"",
+    ):
+        """Exige saída silenciosa (ou a resposta fixa do Antigravity) e duração limitada."""
         inicio = time.monotonic()
         proc = subprocess.run(  # nosec B603 B607
-            ["sh", str(script or PASTA / "skyle-presenca.sh"), agente], input=corpo,
+            ["sh", str(script or PASTA / "skyle-presenca.sh"), agente, *extras], input=corpo,
             env=env or self.env, capture_output=True, timeout=3, check=False,
         )
-        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, b"", b""))
+        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, saida, b""))
         self.assertLess(time.monotonic() - inicio, 2)
 
     def test_bytes_intactos_e_stdin_nunca_executado(self):
@@ -90,6 +92,26 @@ class HookTest(unittest.TestCase):
                             f"/api/presenca/{agente}", "Bearer token-sintetico", corpo,
                         ))
                         self.assertFalse(marcador.exists())
+
+    def test_antigravity_responde_em_stdout_sem_ler_o_stdin(self):
+        """PreToolUse e Stop pedem `decision`; os demais recebem um objeto vazio."""
+        respostas = {
+            "PreToolUse": b'{"decision":"allow"}\n', "Stop": b'{"decision":"allow"}\n',
+            "PostToolUse": b"{}\n", "SessionStart": b"{}\n", "": b"{}\n",
+            "pretooluse": b"{}\n", "Stop;echo": b"{}\n",
+        }
+        corpo = json.dumps({"hookEventName": "PreToolUse", "toolCall": {"name": "x"}}).encode()
+        for evento, saida in respostas.items():
+            with self.subTest(evento=evento):
+                self.executar(corpo, "antigravity", extras=(evento,), saida=saida)
+                self.assertEqual(Receptor.entradas[-1], (
+                    "/api/presenca/antigravity", "Bearer token-sintetico", corpo,
+                ))
+        # Sem token ou sem servidor, a resposta continua: o Antigravity nunca fica sem ela.
+        self.executar(corpo, "antigravity", env={**self.env, "SKYLE_TOKEN": ""},
+                      extras=("PreToolUse",), saida=b'{"decision":"allow"}\n')
+        self.executar(corpo, "antigravity", env={**self.env, "SKYLE_PRESENCA_PORTA": "1"},
+                      extras=("Stop",), saida=b'{"decision":"allow"}\n')
 
     def test_entradas_invalidas_nao_enviam(self):
         for agente in ("outro", "claude;echo ataque", "", "../codex"):
@@ -165,7 +187,7 @@ class InstaladorTest(unittest.TestCase):
                 {"command": "outra-ferramenta"}, {"command": "sh /antigo/skyle-presenca.sh codex"},
             ]},
         ], "OutroEvento": [{"hooks": [{"command": "outro"}]}]}}
-        for agente in INSTALADOR.EVENTOS:
+        for agente in ("claude", "codex"):
             dados = INSTALADOR.mesclar(original, agente, PASTA / "skyle-presenca.sh", False)
             self.assertEqual(
                 dados, INSTALADOR.mesclar(dados, agente, PASTA / "skyle-presenca.sh", False),
@@ -176,6 +198,53 @@ class InstaladorTest(unittest.TestCase):
             removido = INSTALADOR.mesclar(dados, agente, PASTA / "skyle-presenca.sh", True)
             self.assertEqual(removido["hooks"]["OutroEvento"], original["hooks"]["OutroEvento"])
             self.assertTrue(removido["outra"])
+
+    def test_antigravity_troca_so_o_grupo_do_skyle(self):
+        """Grupo próprio no hooks.json, idempotente e sem tocar nos outros grupos."""
+        original = {
+            "linter": {"enabled": False, "PostToolUse": [
+                {"matcher": "run_command", "hooks": [{"command": "./lint.sh"}]},
+            ]},
+            "skyle-presenca": {"Stop": [{"command": "versao antiga"}]},
+        }
+        script = PASTA / "skyle-presenca.sh"
+        dados = INSTALADOR.mesclar_antigravity(original, script, False)
+        self.assertEqual(dados, INSTALADOR.mesclar_antigravity(dados, script, False))
+        self.assertEqual(dados["linter"], original["linter"])
+        grupo = dados["skyle-presenca"]
+        self.assertEqual(list(grupo), ["SessionStart", "PreToolUse", "PostToolUse", "Stop"])
+        self.assertEqual(grupo["PreToolUse"][0]["matcher"], "*")
+        self.assertTrue(grupo["PreToolUse"][0]["hooks"][0]["command"].endswith(
+            " antigravity PreToolUse"
+        ))
+        self.assertTrue(grupo["Stop"][0]["command"].endswith(" antigravity Stop"))
+        self.assertNotIn("matcher", grupo["SessionStart"][0])
+        removido = INSTALADOR.mesclar_antigravity(dados, script, True)
+        self.assertEqual(removido, {"linter": original["linter"]})
+        with self.assertRaises(ValueError):
+            INSTALADOR.mesclar_antigravity([], script, False)
+
+    def test_antigravity_so_com_agent_explicito_e_arquivo_global(self):
+        """O padrão continua Claude Code e Codex; o Antigravity grava só no arquivo global."""
+        import sys  # pylint: disable=import-outside-toplevel
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            cmd = [sys.executable, str(PASTA / "instalar_hooks_presenca.py"), "--home", pasta]
+            subprocess.run(cmd + ["--apply"], capture_output=True, check=True)  # nosec B603
+            config = raiz / ".gemini/config/hooks.json"
+            self.assertFalse(config.exists())
+            simulacao = subprocess.run(  # nosec B603
+                cmd + ["--agent", "antigravity"], capture_output=True, check=True,
+            )
+            self.assertIn(b"hooks.json", simulacao.stdout)
+            self.assertFalse(config.exists())
+            config.parent.mkdir(parents=True)
+            config.write_text("", encoding="utf-8")
+            subprocess.run(  # nosec B603
+                cmd + ["--agent", "todos", "--apply"], capture_output=True, check=True,
+            )
+            self.assertIn("skyle-presenca", json.loads(config.read_text(encoding="utf-8")))
+            self.assertFalse((raiz / ".agents").exists())
 
     def test_simulacao_backup_idempotencia_e_json_invalido(self):
         import sys  # pylint: disable=import-outside-toplevel

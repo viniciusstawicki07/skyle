@@ -44,9 +44,11 @@
 /* Faíscas do agente que trabalha no projeto, na cor dele. */
 .ilh-faiscas--claude { fill: var(--sk-claude); }
 .ilh-faiscas--codex { fill: var(--sk-codex); }
+.ilh-faiscas--antigravity { fill: var(--sk-antigravity); }
 .ilh-faiscas--outro { fill: var(--sk-turquoise); }
 :root[data-tema="escuro"] .ilh-faiscas--claude { fill: var(--sk-claude-texto); }
 :root[data-tema="escuro"] .ilh-faiscas--codex { fill: var(--sk-codex-texto); }
+:root[data-tema="escuro"] .ilh-faiscas--antigravity { fill: var(--sk-antigravity-texto); }
 .ilh-faisca { opacity: 0; }
 
 /* Centros das peças que giram ou balançam, em % da ilha (viewBox 240 × 230). */

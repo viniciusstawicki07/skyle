@@ -2,7 +2,7 @@
 
 Português (Brasil) · [English](en/hooks.md)
 
-Os hooks são opcionais e só têm suporte para Claude Code e Codex. O Skyle continua funcionando pelo MCP sem eles. Use o script no computador em que o agente roda, não dentro do container do Skyle. Mantenha o checkout ou a cópia dos scripts num caminho estável.
+Os hooks são opcionais e têm suporte para Claude Code, Codex e Antigravity. O Skyle continua funcionando pelo MCP sem eles. Use o script no computador em que o agente roda, não dentro do container do Skyle. Mantenha o checkout ou a cópia dos scripts num caminho estável.
 
 ## Windows
 
@@ -12,11 +12,13 @@ O script existente `scripts/skyle-presenca.ps1` permanece inalterado. No PowerSh
 # Na raiz do checkout; instalador Windows existente, com backup e mesclagem.
 .\scripts\instalar-hooks-presenca.ps1
 # Apenas um agente: -Agente claude ou -Agente codex
+# Antigravity: -Agente antigravity, ou -Agente todos para os três
+# Conferir antes de gravar: -Simular
 # Remover as entradas do Skyle: -Remover
 powershell.exe -NoProfile -File scripts\test-skyle-presenca.ps1
 ```
 
-O instalador Windows aplica imediatamente; o modo de simulação abaixo pertence ao novo instalador POSIX. Os hooks Windows chamam PowerShell diretamente. Não use o formato antigo `cmd.exe /d /c`.
+O instalador Windows aplica imediatamente, salvo com `-Simular`, que só mostra o resultado. Os hooks Windows chamam PowerShell diretamente. Não use o formato antigo `cmd.exe /d /c`.
 
 ## macOS e Linux
 
@@ -38,6 +40,8 @@ sh scripts/instalar-hooks-presenca.sh
 sh scripts/instalar-hooks-presenca.sh --apply
 # Seleção e remoção também simulam sem --apply.
 sh scripts/instalar-hooks-presenca.sh --agent codex --apply
+# Antigravity (ou --agent todos para os três):
+sh scripts/instalar-hooks-presenca.sh --agent antigravity --apply
 sh scripts/instalar-hooks-presenca.sh --remove --apply
 ```
 
@@ -47,12 +51,13 @@ sh scripts/instalar-hooks-presenca.sh --remove --apply
 | --- | --- | --- |
 | Claude Code | `~/.claude/settings.json` | `SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Notification`, `Stop`, `SessionEnd` |
 | Codex | `~/.codex/hooks.json` | `SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop`, `Interrupt`, `SessionEnd` |
+| Antigravity | `~/.gemini/config/hooks.json` | `SessionStart`, `PreToolUse`, `PostToolUse`, `Stop` |
 
-Cada entrada POSIX chama `/bin/sh '<caminho>/scripts/skyle-presenca.sh' claude` ou `codex`, com timeout de 1 s. O instalador faz o escape de caminhos com espaços e aspas. Arquivos de projeto, configurações MCP e integrações de outras ferramentas ficam preservados. Reinicie os agentes; no Codex, revise `/hooks` e confirme confiança se solicitado.
+Cada entrada POSIX chama `/bin/sh '<caminho>/scripts/skyle-presenca.sh' claude` ou `codex`, com timeout de 1 s. No Antigravity, a entrada fica no grupo `skyle-presenca` e leva o evento no fim (`antigravity PreToolUse`), com timeout de 5 s; o script responde em stdout o que o Antigravity pede (veja [Antigravity](agentes.md#antigravity-google)). O `--agent ambos`, padrão, continua sendo só Claude Code e Codex. O instalador faz o escape de caminhos com espaços e aspas. Arquivos de projeto, configurações MCP e integrações de outras ferramentas ficam preservados. Reinicie os agentes; no Codex, revise `/hooks` e confirme confiança se solicitado.
 
 ## Segurança e diagnóstico
 
-O hook aceita só `claude|codex`, valida o token como ASCII imprimível sem espaços e envia os bytes do stdin diretamente por `curl --data-binary @-`. A autorização é lida pelo curl na configuração do descritor 3 (/dev/fd/3), com aspas e barras escapadas; o token não aparece nos argumentos nem no ambiente herdado pelo curl. O descritor separado preserva o stdin como corpo. O stdin nunca vira código de shell. O destino é sempre `127.0.0.1`; proxies e `.curlrc` são ignorados. A conexão tem limite de 150 ms, e a operação completa, 800 ms. Falhas, token ausente e servidor desligado terminam silenciosamente com código 0.
+O hook aceita só `claude|codex|antigravity`, valida o token como ASCII imprimível sem espaços e envia os bytes do stdin diretamente por `curl --data-binary @-`. A autorização é lida pelo curl na configuração do descritor 3 (/dev/fd/3), com aspas e barras escapadas; o token não aparece nos argumentos nem no ambiente herdado pelo curl. O descritor separado preserva o stdin como corpo. O stdin nunca vira código de shell. O destino é sempre `127.0.0.1`; proxies e `.curlrc` são ignorados. A conexão tem limite de 150 ms, e a operação completa, 800 ms. Falhas, token ausente e servidor desligado terminam silenciosamente com código 0. A única saída é a resposta fixa do Antigravity em stdout, escrita antes de qualquer envio.
 
 `SKYLE_PRESENCA_PORTA` permite outra porta local (1–65535); o padrão é 8420. O token não vai para os arquivos de hooks. Sem sinais, confira o ambiente do processo do agente, a porta e o estado do Skyle. O status fica em **Configurações › Agentes** e no topo da sidebar; a presença expira após 120 s sem sinal.
 

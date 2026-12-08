@@ -24,7 +24,9 @@ from skyle.desktop import plataforma, textos
 logger = logging.getLogger("skyle.desktop")
 
 INTERVALO = 20.0
-_AGENTES = {"claude": "Claude", "codex": "Codex", "voce": None, "sistema": None}
+_AGENTES = {
+    "claude": "Claude", "codex": "Codex", "antigravity": "Antigravity", "voce": None, "sistema": None,
+}
 
 
 def _agente(nome: str | None) -> str | None:

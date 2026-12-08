@@ -41,7 +41,8 @@ export function presencaDoCard(
   card: Card,
   presencas: PresencaAgente[],
 ): PresencaAgente | null {
-  if (card.coluna !== 'doing' || (card.agente_atual !== 'claude' && card.agente_atual !== 'codex')) {
+  const agente = card.agente_atual
+  if (card.coluna !== 'doing' || (agente !== 'claude' && agente !== 'codex' && agente !== 'antigravity')) {
     return null
   }
   const correspondente = presencas

@@ -7,7 +7,7 @@ from sqlmodel import Session, col, select
 
 from skyle.models import Ator, Card, Evento, UsoMensagem, UsoTempo
 
-AGENTES = (Ator.CLAUDE, Ator.CODEX)
+AGENTES = (Ator.CLAUDE, Ator.CODEX, Ator.ANTIGRAVITY)
 EVENTOS_DE_TRABALHO = ("skyle_start", "next_bug", "skyle_done", "skyle_passo")
 
 

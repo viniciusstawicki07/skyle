@@ -73,6 +73,7 @@ def test_status_sem_sinal_mostra_nunca_conectado(api: TestClient) -> None:
     assert corpo["agentes"] == [
         {"agente": "claude", "mcp_em": None, "hooks_em": None},
         {"agente": "codex", "mcp_em": None, "hooks_em": None},
+        {"agente": "antigravity", "mcp_em": None, "hooks_em": None},
     ]
 
 
@@ -146,7 +147,7 @@ def test_agente_fora_da_lista_e_ignorado(api: TestClient) -> None:
 
     sinais.registrar(Ator.VOCE, "mcp")
 
-    assert set(sinais.status()) == {"claude", "codex"}
+    assert set(sinais.status()) == {"claude", "codex", "antigravity"}
 
 
 @pytest.mark.anyio

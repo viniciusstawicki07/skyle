@@ -37,21 +37,28 @@ function TrechoConfiguracao({
   )
 }
 
+type Cliente = 'claude' | 'codex' | 'antigravity'
+
+function nomeCliente(cliente: Cliente): string {
+  if (cliente === 'claude') return t("comum.claudeCode.texto")
+  return cliente === 'codex' ? t("comum.codex.texto") : t("comum.antigravity.texto")
+}
+
 /** Instruções globais: copiar e mesclar não altera arquivos do usuário. */
 export function ConectarAgentes() {
   const exemplo = sistemaPosix() ? CAMINHO_EXEMPLO_POSIX : CAMINHO_EXEMPLO_HOOK
   const [caminho, setCaminho] = useState(exemplo)
-  const [copiado, setCopiado] = useState<'claude' | 'codex' | null>(null)
+  const [copiado, setCopiado] = useState<Cliente | null>(null)
   const [aviso, setAviso] = useState('')
   const valido = caminhoHookValido(caminho) && caminho.trim() !== exemplo
   const configuracoes = valido ? configuracoesHooks(caminho) : null
 
-  const copiar = async (cliente: 'claude' | 'codex') => {
+  const copiar = async (cliente: Cliente) => {
     if (!configuracoes) return
     try {
       await navigator.clipboard.writeText(configuracoes[cliente])
       setCopiado(cliente)
-      setAviso(t("componentes.conectarAgentes.configuracaoDeCopiada.texto", { p0: cliente === 'claude' ? t("comum.claudeCode.texto") : t("comum.codex.texto") }))
+      setAviso(t("componentes.conectarAgentes.configuracaoDeCopiada.texto", { p0: nomeCliente(cliente) }))
     } catch {
       setCopiado(null)
       setAviso(t("componentes.conectarAgentes.selecioneOTrechoECopieComCtrlC.texto"))
@@ -107,6 +114,14 @@ export function ConectarAgentes() {
             orientacao={t('hooks.orientacao')}
             copiado={copiado === 'codex'}
             aoCopiar={() => void copiar('codex')}
+          />
+          <TrechoConfiguracao
+            nome={t("comum.antigravity.texto")}
+            caminhoArquivo="~/.gemini/config/hooks.json"
+            texto={configuracoes.antigravity}
+            orientacao={t("componentes.conectarAgentes.orientacaoAntigravity.texto")}
+            copiado={copiado === 'antigravity'}
+            aoCopiar={() => void copiar('antigravity')}
           />
         </div>
       )}

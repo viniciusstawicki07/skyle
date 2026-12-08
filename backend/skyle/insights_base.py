@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from sqlmodel import Session
 
 JANELA_DIAS = 7
-NOME_AGENTE = {"claude": "Claude Code", "codex": "Codex"}
+NOME_AGENTE = {"claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity"}
 
 
 # ---------- Formatação ----------

@@ -16,6 +16,7 @@ from skyle.models import Config
 from skyle.erros import LIMITE_TEXTO
 
 router = APIRouter(tags=["agentes"])
+AGENTES_PRONTOS = ("claude", "codex", "antigravity")
 
 
 class AgenteCadastro(BaseModel):
@@ -36,11 +37,16 @@ class AgenteLeitura(BaseModel):
 
 @router.get("/agentes", response_model=list[AgenteLeitura])
 def listar(sessao: SessaoDep):
-    """Claude Code e Codex prontos; os demais falam pelo MCP."""
+    """Claude Code, Codex e Antigravity prontos; os demais falam pelo MCP.
+
+    O Antigravity manda presença pelos hooks, mas não tem fonte de uso: o formato do
+    transcrito não é documentado e não traz o modelo nem a pasta de trabalho.
+    """
     outros = sessao.exec(select(Config).where(Config.chave.like("agente.%")))
     return [
         AgenteLeitura(id="claude", nome="Claude Code", presenca=True, uso=True),
         AgenteLeitura(id="codex", nome="Codex", presenca=True, uso=True),
+        AgenteLeitura(id="antigravity", nome="Antigravity", presenca=True, uso=False),
         *[AgenteLeitura(id=item.chave[7:], nome=item.valor) for item in outros],
     ]
 
@@ -52,7 +58,7 @@ def cadastrar(dados: AgenteCadastro, sessao: SessaoDep):
     chave = slugificar(nome)[:57].rstrip("-")
     if not nome or not chave[0].isalpha() or chave in ("voce", "sistema"):
         raise invalido("nome de agente inválido ou reservado")
-    if chave in ("claude", "codex") or sessao.get(Config, f"agente.{chave}"):
+    if chave in AGENTES_PRONTOS or sessao.get(Config, f"agente.{chave}"):
         raise conflito("agente já cadastrado")
     sessao.add(Config(chave=f"agente.{chave}", valor=nome))
     sessao.commit()
@@ -62,7 +68,7 @@ def cadastrar(dados: AgenteCadastro, sessao: SessaoDep):
 class StatusAgente(BaseModel):
     """Último sinal de um agente em cada canal; None quando nunca houve."""
 
-    agente: Literal["claude", "codex"]
+    agente: Literal["claude", "codex", "antigravity"]
     mcp_em: datetime | None
     hooks_em: datetime | None
 

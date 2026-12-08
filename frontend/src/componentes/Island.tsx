@@ -101,7 +101,7 @@ export function Island({
   const v: VarianteIlha = variante === 1 || variante === 2 ? variante : 0
   const lugares = LUGARES.filter((_, indice) => !SEM_LUGAR[v].includes(indice))
   const predioClassico = kind !== 'infra' && kind !== 'jogo'
-  const faisca = agente ? `ilh-faiscas--${agente === 'claude' || agente === 'codex' ? agente : 'outro'}` : null
+  const faisca = agente ? `ilh-faiscas--${agente === 'claude' || agente === 'codex' || agente === 'antigravity' ? agente : 'outro'}` : null
 
   return (
     <div

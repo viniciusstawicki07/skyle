@@ -31,7 +31,7 @@ The full trailer (58 s, with sound) is available as [MP4, landscape](https://git
 | Project map | Islands grow with milestone progress, look idle when a project stops and show a beacon when a bug is open |
 | Kanban and bugs | Four columns, checklists, severity, reproduction steps and screenshots; only you complete a card |
 | Review queue | Cards in testing from every project, with the agent's test steps, the CHANGELOG line and the linked commit |
-| MCP agents | Claude Code and Codex are tested; other MCP clients can be registered by name |
+| MCP agents | Claude Code and Codex are tested; Antigravity (Google) is built in with presence hooks; other MCP clients can be registered by name |
 | Live presence | Optional hooks show which agent is working, on which card and with which tool |
 | Git and CHANGELOG | Local versions, tags, linked commits and CHANGELOG checks; mention `#12` in a commit to link card 12, or `SK-12` with a card prefix |
 | Usage and time | Tokens by type, API-equivalent cost, model and tool time, waiting and breaks |

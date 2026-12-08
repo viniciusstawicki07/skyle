@@ -34,7 +34,7 @@ class PresencaLeitura(BaseModel):
 
     projeto_id: int
     projeto_slug: str
-    agente: Literal["claude", "codex"]
+    agente: Literal["claude", "codex", "antigravity"]
     card_id: int | None
     evento: str
     ferramenta: str | None
@@ -45,7 +45,7 @@ class PresencaLeitura(BaseModel):
 
 @router.post("/presenca/{agente}", status_code=status.HTTP_204_NO_CONTENT)
 def receber_presenca(
-    agente: Literal["claude", "codex"],
+    agente: Literal["claude", "codex", "antigravity"],
     payload: dict[str, object],
     request: Request,
     sessao: SessaoDep,
@@ -97,7 +97,7 @@ def presencas_mcp(
         .where(
             Projeto.workspace_id == workspace_id,
             Card.coluna == Coluna.DOING,
-            col(Card.agente_atual).in_((Ator.CLAUDE, Ator.CODEX)),
+            col(Card.agente_atual).in_((Ator.CLAUDE, Ator.CODEX, Ator.ANTIGRAVITY)),
         )
     ).all()
     pendentes = [

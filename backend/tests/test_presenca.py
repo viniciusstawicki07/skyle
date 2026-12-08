@@ -115,6 +115,39 @@ def test_hook_sanitiza_payload_e_nao_cria_evento_historico(
     assert intervalos[0].fim_em == relogio.instante + timedelta(seconds=120)
 
 
+def test_hook_do_antigravity_em_camel_case_vira_presenca_sanitizada(
+    api: TestClient, workspace: dict, novo_projeto
+) -> None:
+    projeto = novo_projeto("app", pasta_host=r"C:\Dev\App", pasta_container="/projetos/app")
+    card = _card_em_andamento(api, "app", Ator.ANTIGRAVITY)
+    payload = {
+        "conversationId": "conversa-secreta-1",
+        "cwd": r"c:\dev\app",
+        "workspacePaths": [r"c:\dev\app"],
+        "transcriptPath": "/home/exemplo/.gemini/antigravity-ide/brain/x/transcript.jsonl",
+        "modelName": "modelo-exemplo",
+        "lastUserInput": "NAO ARMAZENAR PROMPT",
+        "hookEventName": "PostToolUse",
+        "toolCall": {
+            "id": "1",
+            "name": "write_to_file",
+            "args": {"TargetFile": r"C:\Dev\App\src\tela.tsx", "CodeContent": "CONTEUDO PRIVADO"},
+        },
+        "stepIdx": 3,
+    }
+    _hook(api, "antigravity", payload)
+
+    presencas = api.get(f"/api/workspaces/{workspace['id']}/presencas").json()
+    assert [
+        (p["projeto_id"], p["agente"], p["card_id"], p["evento"], p["ferramenta"], p["arquivo"])
+        for p in presencas
+    ] == [(projeto["id"], "antigravity", card["id"], "PostToolUse", "write_to_file", "tela.tsx")]
+    serializado = str(presencas)
+    for segredo in ("PROMPT", "CONTEUDO", "conversa-secreta-1", "transcript", "modelo-exemplo"):
+        assert segredo not in serializado
+    assert api.post("/api/presenca/gemini", json=payload).status_code == 422
+
+
 def test_cwd_host_e_container_escolhem_raiz_mais_especifica_e_respeitam_segmentos(
     api: TestClient, workspace: dict, novo_projeto
 ) -> None:

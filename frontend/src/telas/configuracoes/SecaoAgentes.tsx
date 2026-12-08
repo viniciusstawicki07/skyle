@@ -5,6 +5,7 @@ import { t } from '../../i18n/idioma.ts'
 
 import { useState } from 'react'
 import { ConectarAgentes } from '../../componentes/ConectarAgentes.tsx'
+import { ConectarAntigravity } from '../../componentes/ConectarAntigravity.tsx'
 import { CadastroAgentes, IntegracoesOpcionais } from '../../componentes/IntegracoesOpcionais.tsx'
 import { sistemaPosix } from '../../util/configuracaoHooks.ts'
 
@@ -27,6 +28,7 @@ export function SecaoAgentes() {
       <CadastroAgentes />
       <IntegracoesOpcionais />
       <ConectarAgentes />
+      <ConectarAntigravity />
       <section className="config-hooks painel-branco" aria-labelledby="instalar-hooks-titulo">
         <div className="config-hooks__cabecalho">
           <div>
@@ -36,7 +38,7 @@ export function SecaoAgentes() {
           <span className="config-hooks__selo">{posix ? t('hooks.posix') : t("configuracoes.agentes.powershell.texto")}</span>
         </div>
         <p className="config-hooks__intro">
-          {posix ? t('hooks.instalacaoPosix') : <><Mensagem chave="frases.agentes.naPastaDoSkyleEsteComandoMesclaOs" parametros={{ codigo: <code>{t("configuracoes.agentes.agenteClaude.texto")}</code>, codigo2: <code>{t("configuracoes.agentes.agenteCodex.texto")}</code>, codigo3: <code>{t("configuracoes.agentes.remover.texto")}</code> }} /></>}</p>
+          {posix ? t('hooks.instalacaoPosix') : <><Mensagem chave="frases.agentes.naPastaDoSkyleEsteComandoMesclaOs" parametros={{ codigo: <code>{t("configuracoes.agentes.agenteClaude.texto")}</code>, codigo2: <code>{t("configuracoes.agentes.agenteCodex.texto")}</code>, codigo3: <code>{t("configuracoes.agentes.remover.texto")}</code>, codigo4: <code>{t("configuracoes.agentes.agenteTodos.texto")}</code>, codigo5: <code>{t("configuracoes.agentes.simular.texto")}</code> }} /></>}</p>
         <div className="token-acesso__copiar">
           <input
             className="mono"

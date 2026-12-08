@@ -285,9 +285,10 @@ function Start-Processo {
 }
 
 function Install-Hooks {
-    param([string]$Instalador, [string]$Pasta, [switch]$Remover)
-    $argumentos = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $Instalador, '-PastaUsuario', $Pasta)
+    param([string]$Instalador, [string]$Pasta, [switch]$Remover, [string]$Agente = 'ambos', [switch]$Simular)
+    $argumentos = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $Instalador, '-PastaUsuario', $Pasta, '-Agente', $Agente)
     if ($Remover) { $argumentos += '-Remover' }
+    if ($Simular) { $argumentos += '-Simular' }
     $saida = & powershell.exe @argumentos
     Assert-True ($LASTEXITCODE -eq 0) ("O instalador falhou: " + ($saida -join ' '))
 }
@@ -331,7 +332,9 @@ function Invoke-Hook {
         [int]$Port,
         [string]$Token = 'token-de-teste-falso',
         [switch]$WithoutToken,
-        [string]$ArquivoConfig
+        [string]$ArquivoConfig,
+        # O Antigravity espera uma resposta fixa em stdout; Claude Code e Codex, nada.
+        [string]$Saida = ''
     )
     $cwd = New-TestDirectory 'skyle-hook-cwd-'
     if (-not $ArquivoConfig) { $ArquivoConfig = if ($Modo -eq 'direto') { $Config.Direto } else { $Config.Linha } }
@@ -349,7 +352,8 @@ function Invoke-Hook {
     $stdout = $r.Stdout
     $stderr = $r.Stderr
     Assert-True ($r.Status -eq 0) "[$Modo] exit code $($r.Status). stderr: $stderr"
-    Assert-True ($stdout.Length -eq 0) "[$Modo] o hook escreveu em stdout: $stdout"
+    Assert-True ($stdout.Trim() -ceq $Saida) "[$Modo] stdout inesperado: $stdout"
+    if ($Saida -eq '') { Assert-True ($stdout.Length -eq 0) "[$Modo] o hook escreveu em stdout: $stdout" }
     Assert-True ($stderr.Length -eq 0) "[$Modo] o hook escreveu em stderr: $stderr"
     $sobras = @(Get-ChildItem -LiteralPath $cwd -Force)
     Assert-True ($sobras.Count -eq 0) ("[$Modo] surgiram arquivos na pasta atual: " + (($sobras | ForEach-Object { $_.Name }) -join ', '))
@@ -438,6 +442,50 @@ try {
     Assert-True ($semSkyle -notmatch 'skyle-presenca' -and $semSkyle -match 'outro-hook\.exe' -and $semSkyle -match 'outro-pre\.exe') 'O -Remover não removeu só os hooks do Skyle.'
     Assert-True ([System.IO.File]::ReadAllText((Join-Path $perfil '.codex\hooks.json')) -notmatch 'skyle-presenca') 'O -Remover deixou hooks do Skyle no Codex.'
     Report-Case 'Instalador -Remover: tira só os hooks do Skyle'
+
+    # --- Instalador: Antigravity ----------------------------------------------
+    $perfilAg = New-TestDirectory 'skyle-hook-antigravity-'
+    $hooksAg = Join-Path $perfilAg '.gemini\config\hooks.json'
+    [void][System.IO.Directory]::CreateDirectory((Split-Path -Parent $hooksAg))
+    $agOriginal = '{ "linter": { "PostToolUse": [ { "matcher": "run_command", "hooks": [ { "command": "./lint.sh" } ] } ] } }'
+    [System.IO.File]::WriteAllText($hooksAg, $agOriginal, $utf8)
+    Install-Hooks $instaladorPath $perfilAg -Agente antigravity -Simular
+    Assert-True ([System.IO.File]::ReadAllText($hooksAg) -ceq $agOriginal) 'A simulação gravou o hooks.json do Antigravity.'
+    Install-Hooks $instaladorPath $perfilAg -Agente antigravity
+    Install-Hooks $instaladorPath $perfilAg -Agente antigravity
+    $agNovo = Read-JsonFile $hooksAg
+    Assert-True ($agNovo.linter.PostToolUse[0].hooks[0].command -ceq './lint.sh') 'O instalador apagou hooks de terceiros do Antigravity.'
+    $eventosAg = @($agNovo.'skyle-presenca'.PSObject.Properties | ForEach-Object { $_.Name })
+    Assert-True (($eventosAg -join ',') -ceq 'SessionStart,PreToolUse,PostToolUse,Stop') ("Eventos do Antigravity inesperados: " + ($eventosAg -join ','))
+    Assert-True ($agNovo.'skyle-presenca'.PreToolUse[0].matcher -ceq '*') 'PreToolUse do Antigravity sem matcher.'
+    Assert-True ($agNovo.'skyle-presenca'.Stop[0].command -match 'skyle-presenca\.ps1" antigravity Stop$') 'Linha do Stop do Antigravity fora do formato.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $perfilAg '.claude'))) 'Com -Agente antigravity, o instalador mexeu no Claude Code.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $perfilAg '.agents'))) 'O instalador criou .agents (arquivo de projeto).'
+    $linhaPre = Join-Path $perfilAg 'pre.json'
+    $linhaStop = Join-Path $perfilAg 'stop.json'
+    $linhaPost = Join-Path $perfilAg 'post.json'
+    [System.IO.File]::WriteAllText($linhaPre, (@{ linha = $agNovo.'skyle-presenca'.PreToolUse[0].hooks[0].command } | ConvertTo-Json -Compress), $utf8)
+    [System.IO.File]::WriteAllText($linhaStop, (@{ linha = $agNovo.'skyle-presenca'.Stop[0].command } | ConvertTo-Json -Compress), $utf8)
+    [System.IO.File]::WriteAllText($linhaPost, (@{ linha = $agNovo.'skyle-presenca'.PostToolUse[0].hooks[0].command } | ConvertTo-Json -Compress), $utf8)
+    Install-Hooks $instaladorPath $perfilAg -Agente antigravity -Remover
+    $agSem = [System.IO.File]::ReadAllText($hooksAg)
+    Assert-True ($agSem -notmatch 'skyle-presenca' -and $agSem -match 'lint\.sh') 'O -Remover não tirou só o grupo do Skyle do Antigravity.'
+    Report-Case 'Instalador Antigravity: simulação, grupo próprio sem duplicar, terceiros preservados e remoção'
+
+    foreach ($modo in @('cmd', 'powershell', 'bash')) {
+        if ($modo -eq 'bash' -and -not $bash) { continue }
+        foreach ($caso in @(@($linhaPre, '{"decision":"allow"}'), @($linhaStop, '{"decision":"allow"}'), @($linhaPost, '{}'))) {
+            $server = [SkyleFakeHttpServer]::new(204, 0)
+            try {
+                $ms = Invoke-Hook -Modo $modo -Config $null -Port $server.Port -ArquivoConfig $caso[0] -Saida $caso[1]
+                Assert-Request $server 'antigravity'
+                Report-Case "Antigravity em $modo responde $($caso[1])" $ms
+            }
+            finally { $server.Dispose() }
+        }
+    }
+    $ms = Invoke-Hook -Modo powershell -Config $null -Port 1 -ArquivoConfig $linhaPre -Saida '{"decision":"allow"}' -WithoutToken
+    Report-Case 'Antigravity sem token e sem servidor ainda responde' $ms
 
     # --- Caminho real: stdin hostil -------------------------------------------
     $config = New-Configuracao $instaladorPath
