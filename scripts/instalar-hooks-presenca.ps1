@@ -1,11 +1,14 @@
 ﻿<#
 .SYNOPSIS
-  Instala (ou remove) os hooks de presença do Skyle nos arquivos globais do Claude Code e do Codex.
+  Instala (ou remove) os hooks de presença do Skyle nos arquivos globais do Claude Code, do Codex
+  e do Antigravity.
 
 .DESCRIPTION
   Mescla os hooks no arquivo global de cada cliente sem apagar o que já existe:
     Claude Code: ~/.claude/settings.json
     Codex:       ~/.codex/hooks.json
+    Antigravity: ~/.gemini/config/hooks.json (com -Agente antigravity ou todos; nunca o
+                 .agents/hooks.json do projeto, que iria para o repositório)
   Antes de gravar, faz uma cópia de segurança ao lado do arquivo (.bak-AAAAMMDD-HHMMSS).
   Rodar de novo não duplica: entradas antigas do Skyle (skyle-presenca.cmd ou .ps1) são
   substituídas, inclusive as do formato antigo com cmd.exe.
@@ -14,22 +17,32 @@
 
   Nenhum caminho passa por cmd.exe nem por bash:
     Claude Code: "command": "powershell.exe" com o restante em "args" (executado sem shell).
-    Codex: a mesma linha como texto, que funciona igual em bash, cmd e PowerShell.
+    Codex e Antigravity: a mesma linha como texto, que funciona igual em bash, cmd e PowerShell.
+  No Antigravity, o Skyle ocupa só o grupo "skyle-presenca" do hooks.json; os outros grupos
+  ficam como estão.
+
+.PARAMETER Agente
+  ambos (padrão) = Claude Code e Codex; todos inclui o Antigravity.
+
+.PARAMETER Simular
+  Mostra o que mudaria, sem gravar nem criar cópias de segurança.
 
 .PARAMETER PastaUsuario
-  Pasta onde ficam .claude e .codex. O padrão é a pasta do usuário; os testes usam uma
+  Pasta onde ficam .claude, .codex e .gemini. O padrão é a pasta do usuário; os testes usam uma
   pasta temporária.
 
 .EXAMPLE
   .\scripts\instalar-hooks-presenca.ps1
   .\scripts\instalar-hooks-presenca.ps1 -Agente codex
+  .\scripts\instalar-hooks-presenca.ps1 -Agente antigravity -Simular
   .\scripts\instalar-hooks-presenca.ps1 -Remover
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('ambos', 'claude', 'codex')]
+    [ValidateSet('ambos', 'todos', 'claude', 'codex', 'antigravity')]
     [string]$Agente = 'ambos',
     [switch]$Remover,
+    [switch]$Simular,
     [string]$PastaUsuario = [Environment]::GetFolderPath('UserProfile')
 )
 
@@ -45,6 +58,8 @@ if ($script -notmatch '^[A-Za-z]:\\' -or $script -match '["%&|<>^!$`\x00-\x1F]')
 
 $eventosClaude = @('SessionStart', 'UserPromptSubmit', 'PostToolUse', 'Notification', 'Stop', 'SessionEnd')
 $eventosCodex = @('SessionStart', 'UserPromptSubmit', 'PostToolUse', 'Stop', 'Interrupt', 'SessionEnd')
+$eventosAntigravity = @('SessionStart', 'PreToolUse', 'PostToolUse', 'Stop')
+$nomeAntigravity = 'skyle-presenca'
 $argumentosPowerShell = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File')
 
 function Get-EntradaClaude {
@@ -65,6 +80,43 @@ function Get-EntradaCodex {
         commandWindows = $linha
         timeout        = 1
     }
+}
+
+function Get-LinhaAntigravity([string]$evento) {
+    # O evento vai como argumento: o script responde ao Antigravity sem ler o stdin.
+    return 'powershell.exe ' + ($argumentosPowerShell -join ' ') + ' "' + $script.Replace('\', '/') + '" antigravity ' + $evento
+}
+
+function Get-GrupoAntigravity {
+    $grupo = [ordered]@{}
+    foreach ($evento in $eventosAntigravity) {
+        $entrada = [pscustomobject][ordered]@{ type = 'command'; command = (Get-LinhaAntigravity $evento); timeout = 5 }
+        # Só PreToolUse e PostToolUse levam matcher; os demais listam os comandos direto.
+        if ($evento -in @('PreToolUse', 'PostToolUse')) {
+            $grupo[$evento] = @([pscustomobject][ordered]@{ matcher = '*'; hooks = @($entrada) })
+        }
+        else { $grupo[$evento] = @($entrada) }
+    }
+    return [pscustomobject]$grupo
+}
+
+function Update-HooksAntigravity([string]$caminho) {
+    Write-Host "antigravity -> $caminho"
+    $raiz = Read-Json $caminho
+    if ($raiz.PSObject.Properties.Name -contains $nomeAntigravity) {
+        $raiz.PSObject.Properties.Remove($nomeAntigravity)
+        Write-Host '  grupo antigo do Skyle removido.'
+    }
+    if (-not $Remover) {
+        $raiz | Add-Member -NotePropertyName $nomeAntigravity -NotePropertyValue (Get-GrupoAntigravity) -Force
+    }
+    if ($Simular) {
+        Write-Host '  simulação: nada foi gravado. Resultado:'
+        Write-Host ($raiz | ConvertTo-Json -Depth 32)
+        return
+    }
+    Write-Json $caminho $raiz
+    if ($Remover) { Write-Host '  hooks do Skyle removidos.' } else { Write-Host "  $($eventosAntigravity.Count) eventos configurados." }
 }
 
 function Test-HookSkyle($hook) {
@@ -133,22 +185,30 @@ function Update-Hooks([string]$caminho, [string]$nomeAgente, [string[]]$eventos)
     }
 
     if (@($hooks.PSObject.Properties).Count -eq 0) { $raiz.PSObject.Properties.Remove('hooks') }
+    if ($Simular) {
+        Write-Host '  simulação: nada foi gravado. Resultado:'
+        Write-Host ($raiz | ConvertTo-Json -Depth 32)
+        return
+    }
     Write-Json $caminho $raiz
     if ($Remover) { Write-Host '  hooks do Skyle removidos.' } else { Write-Host "  $($eventos.Count) eventos configurados." }
 }
 
-if ($Agente -in @('ambos', 'claude')) {
+if ($Agente -in @('ambos', 'todos', 'claude')) {
     Update-Hooks (Join-Path $PastaUsuario '.claude\settings.json') 'claude' $eventosClaude
 }
-if ($Agente -in @('ambos', 'codex')) {
+if ($Agente -in @('ambos', 'todos', 'codex')) {
     Update-Hooks (Join-Path $PastaUsuario '.codex\hooks.json') 'codex' $eventosCodex
 }
+if ($Agente -in @('todos', 'antigravity')) {
+    Update-HooksAntigravity (Join-Path $PastaUsuario '.gemini\config\hooks.json')
+}
 
-if (-not $Remover) {
+if (-not $Remover -and -not $Simular) {
     if (-not [Environment]::GetEnvironmentVariable('SKYLE_TOKEN', 'User')) {
         Write-Warning 'A variável SKYLE_TOKEN não está definida no seu usuário: os hooks vão rodar, mas sem enviar nada.'
     }
     Write-Host ''
-    Write-Host 'Pronto. Feche o Claude e o Codex por completo (Sair, no ícone da bandeja) e abra de novo.'
+    Write-Host 'Pronto. Feche o Claude, o Codex e o Antigravity por completo (Sair, no ícone da bandeja) e abra de novo.'
     Write-Host 'No Codex, abra /hooks e confie na definição nova se ele pedir.'
 }

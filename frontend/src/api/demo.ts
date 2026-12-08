@@ -718,6 +718,7 @@ export async function atenderDemo(metodo: Metodo, caminho: string, opcoes: Opcoe
       agentes: [
         { agente: 'claude', mcp_em: minutos(3), hooks_em: minutos(1) },
         { agente: 'codex', mcp_em: minutos(26 * 60), hooks_em: null },
+        { agente: 'antigravity', mcp_em: null, hooks_em: null },
       ],
     })
   }

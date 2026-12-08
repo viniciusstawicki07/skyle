@@ -24,7 +24,7 @@ A entrada **Configurações** da barra lateral (`/configuracoes`) abre **Aparên
 | --- | --- |
 | Geral | **Aparência** (`/configuracoes/aparencia`): tema Sistema, Claro ou Escuro, salvo neste navegador; **Sobre** (`/configuracoes/sobre`): versão, pastas, banco e README |
 | Workspaces | **Workspaces** (`/configuracoes/workspaces`): criar, renomear, trocar a cor e reordenar (a ordem é a das abas da página inicial) |
-| Agentes | **Agentes** (`/configuracoes/agentes`): conexão de Claude Code e Codex e configuração dos hooks de presença |
+| Agentes | **Agentes** (`/configuracoes/agentes`): conexão de Claude Code, Codex e Antigravity (com o trecho do MCP do Antigravity) e configuração dos hooks de presença |
 | Integrações | **GitHub** (`/configuracoes/github`) e **GitLab** (`/configuracoes/gitlab`): credenciais de leitura para [Commits](#commits). `/configuracoes/integracoes` continua como atalho para GitHub |
 | Dados | **Backup** (`/configuracoes/backup`): pacotes e cópias locais antigas (veja [backup.md](backup.md)); **Fontes de uso** (`/configuracoes/uso`): estado das fontes, reimportação, uso recente e por projeto; **Preços** (`/configuracoes/precos`): valores por modelo; **Limiares dos insights** (`/configuracoes/insights`): limites e tipos ignorados |
 | Segurança | **Token de acesso** (`/configuracoes/token`): "Gerar novo token" invalida o atual para a API, o MCP e os hooks |

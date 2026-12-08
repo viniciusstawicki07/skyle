@@ -54,8 +54,13 @@ describe('Página de configurações do Skyle', () => {
     fireEvent.click(within(navegacao()).getByRole('button', { name: 'Agentes via MCP' }))
 
     expect(window.location.pathname).toBe('/configuracoes/agentes')
-    expect(await screen.findByRole('heading', { name: 'Conectar Claude Code e Codex' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Conectar Claude Code, Codex e Antigravity' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Agentes' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { name: 'Conectar o Antigravity (Google)' })).toBeInTheDocument()
+    const trecho = screen.getByLabelText('Trecho do MCP para o Antigravity') as HTMLTextAreaElement
+    expect(JSON.parse(trecho.value)).toEqual({
+      mcpServers: { skyle: { serverUrl: 'http://127.0.0.1:8420/mcp', headers: { Authorization: 'Bearer <valor de SKYLE_TOKEN>' } } },
+    })
   })
 
   it('a navegação troca a seção na URL e só deixa o conteúdo ativo montado', async () => {
@@ -132,7 +137,7 @@ describe('Página de configurações do Skyle', () => {
     expect(screen.getByLabelText('Pasta no container')).toBeInTheDocument()
     expect(screen.getByLabelText('Wiki (opcional)')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Token de acesso' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Conectar Claude Code e Codex' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Conectar Claude Code, Codex e Antigravity' })).not.toBeInTheDocument()
   })
 
   it('mostra a versão, a pasta raiz, o banco e o link do README', async () => {

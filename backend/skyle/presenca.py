@@ -43,6 +43,8 @@ _EVENTOS = {
     "sessionend": "SessionEnd",
     "notification": "Notification",
 }
+# Nomes do argumento de arquivo: Claude e Codex, depois os do Antigravity.
+_CAMPOS_ARQUIVO = ("file_path", "path", "TargetFile", "AbsolutePath", "target_file")
 _ENCERRAMENTOS = {"Stop", "Interrupt", "SessionEnd"}
 
 
@@ -95,9 +97,23 @@ class SinalHook:
         return self.agente.value, self.sessao_hash
 
 
+def _primeiro(payload: dict[str, object], *nomes: str) -> object:
+    """Primeiro campo presente: Claude e Codex usam snake_case; o Antigravity, camelCase."""
+    for nome in nomes:
+        if nome in payload:
+            return payload[nome]
+    return None
+
+
+def _chamada_antigravity(payload: dict[str, object]) -> dict[str, object]:
+    """`toolCall` do Antigravity (`name` e `args`); vazio nos demais agentes."""
+    chamada = payload.get("toolCall")
+    return chamada if isinstance(chamada, dict) else {}
+
+
 def evento_do_hook(payload: dict[str, object]) -> str:
     """Mapeia eventos conhecidos sem persistir nomes arbitrários do payload."""
-    valor = payload.get("hook_event_name", payload.get("event"))
+    valor = _primeiro(payload, "hook_event_name", "hookEventName", "event")
     if not isinstance(valor, str):
         return "Atividade"
     chave = re.sub(r"[^a-z]", "", valor.casefold())
@@ -106,7 +122,7 @@ def evento_do_hook(payload: dict[str, object]) -> str:
 
 def identidade_da_sessao(payload: dict[str, object], agente: Ator) -> str | None:
     """Retorna hash da sessão; nunca mantém nem registra o identificador recebido."""
-    valor = payload.get("session_id", payload.get("sessionId"))
+    valor = _primeiro(payload, "session_id", "sessionId", "conversationId")
     if (
         not isinstance(valor, str)
         or not valor.strip()
@@ -124,7 +140,7 @@ def hash_da_sessao_de_uso(payload: dict[str, object]) -> str | None:
     É o que liga o passo de ferramenta às chamadas ao modelo da mesma sessão; o id
     recebido não é guardado.
     """
-    valor = payload.get("session_id", payload.get("sessionId"))
+    valor = _primeiro(payload, "session_id", "sessionId", "conversationId")
     if not isinstance(valor, str) or not valor.strip() or len(valor) > 256:
         return None
     return hashlib.sha256(valor.strip().encode("utf-8")).hexdigest()
@@ -160,7 +176,9 @@ def registrar_ferramenta(
 
 def ferramenta_do_hook(payload: dict[str, object]) -> str | None:
     """Aceita apenas nomes curtos de ferramenta; ignora o restante do input."""
-    valor = payload.get("tool_name", payload.get("tool"))
+    valor = _primeiro(payload, "tool_name", "tool")
+    if valor is None:
+        valor = _chamada_antigravity(payload).get("name")
     if not isinstance(valor, str) or not 1 <= len(valor.strip()) <= 64:
         return None
     nome = valor.strip()
@@ -171,9 +189,9 @@ def ferramenta_do_hook(payload: dict[str, object]) -> str | None:
 
 def arquivo_do_hook(payload: dict[str, object], ferramenta: str | None) -> str | None:
     """Extrai e guarda somente o basename, inclusive do patch do Codex."""
-    entrada = payload.get("tool_input")
+    entrada = payload.get("tool_input", _chamada_antigravity(payload).get("args"))
     dados = entrada if isinstance(entrada, dict) else {}
-    caminho: object = dados.get("file_path", dados.get("path"))
+    caminho: object = _primeiro(dados, *_CAMPOS_ARQUIVO)
     if (
         caminho is None
         and ferramenta is not None

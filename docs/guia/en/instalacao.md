@@ -82,7 +82,7 @@ SKYLE_FONTE_CODEX=/path/to/.codex/sessions
 SKYLE_FONTE_AI_MEMORY=/path/to/ai-memory/logs
 ```
 
-Mount only these record directories, read-only. Never mount all of `.codex` or an ai-memory data directory: they may contain credentials or unrelated data. Without the variables, the sources are disabled. Claude Code and Codex support presence and usage collection; additional registered agents support MCP authorship only.
+Mount only these record directories, read-only. Never mount all of `.codex` or an ai-memory data directory: they may contain credentials or unrelated data. Without the variables, the sources are disabled. Claude Code and Codex support presence and usage collection; Antigravity supports presence only (see [Antigravity](agentes.md#antigravity-google)); additional registered agents support MCP authorship only.
 
 Usage is collected incrementally without storing conversation text. ai-memory integration is independently optional globally and per project; follow the [original project](https://github.com/akitaonrails/ai-memory) for its installation.
 

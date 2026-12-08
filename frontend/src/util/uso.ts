@@ -24,7 +24,7 @@ export const TIPOS_TABELA = mensagensDinamicas(() => ([
 
 export type CampoTipo = (typeof TIPOS_TABELA)[number]['campo']
 
-export const NOME_AGENTE: Record<string, string> = { claude: t("comum.claude.texto"), codex: t("comum.codex.texto"), 'ai-memory': 'ai-memory' }
+export const NOME_AGENTE: Record<string, string> = { claude: t("comum.claude.texto"), codex: t("comum.codex.texto"), antigravity: t("comum.antigravity.texto"), 'ai-memory': 'ai-memory' }
 
 const compacto = mensagensDinamicas(() => (new Intl.NumberFormat(idiomaAtual(), { notation: 'compact', maximumFractionDigits: 1 })
 ))

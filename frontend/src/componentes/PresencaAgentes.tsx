@@ -4,8 +4,14 @@ import type { Card, PresencaAgente } from '../api/tipos.ts'
 import { presencaDoCard, presencasDoProjeto } from '../util/presenca.ts'
 import { tempoRelativo } from '../util/tempo.ts'
 
+const NOME_AGENTE: Record<PresencaAgente['agente'], string> = mensagensDinamicas(() => ({
+  claude: t("comum.claude.texto"),
+  codex: t("comum.codex.texto"),
+  antigravity: t("comum.antigravity.texto"),
+}))
+
 function nomeAgente(agente: PresencaAgente['agente']): string {
-  return agente === 'claude' ? t("comum.claude.texto") : t("comum.codex.texto")
+  return NOME_AGENTE[agente]
 }
 
 const CHAMADA_MCP: Record<string, string> = mensagensDinamicas(() => ({ skyle_start: t("componentes.presencaAgentes.cardIniciado.texto"), skyle_passo: t("componentes.presencaAgentes.passoConcluido.texto") }))

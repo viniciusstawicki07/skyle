@@ -2,7 +2,7 @@
 import type { Ator } from '../api/tipos.ts'
 import { autorDe } from '../util/autores.ts'
 
-/** Ponto colorido com o nome do autor (você, Claude ou Codex). */
+/** Ponto colorido com o nome do autor (você, Claude, Codex ou Antigravity). */
 export function SeloAutor({ ator }: { ator: Ator }) {
   const autor = autorDe(ator)
   return (

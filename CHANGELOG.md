@@ -6,8 +6,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
+### Added
+
+- Antigravity (Google) como agente pronto: cor própria tirada dos tokens da marca (roxo, com contraste AA nos dois temas), avatar com as iniciais AG, presença, faíscas na ilha, filtros de autor e estatísticas aceitam `antigravity`; o MCP o reconhece pelo `clientInfo` ou por `agente=antigravity` (#2, #174).
+- Configurações › Agentes › Conectar o Antigravity: trecho pronto para o arquivo global `~/.gemini/config/mcp_config.json`, com `serverUrl` e cabeçalho `Authorization`; a documentação do Antigravity não prevê variável de ambiente nos cabeçalhos, então o trecho leva um marcador no lugar do token, que nunca vai para o `.agents/mcp_config.json` do projeto (#2, #174).
+- Hooks de presença do Antigravity (`SessionStart`, `PreToolUse`, `PostToolUse` e `Stop`) no arquivo global `~/.gemini/config/hooks.json`, num grupo `skyle-presenca` que preserva os outros. Os instaladores ganham `antigravity` e `todos` (Windows com `-Simular`; POSIX simula sem `--apply`); os scripts de presença aceitam `antigravity` com as mesmas regras de segurança e respondem em stdout o `{"decision":"allow"}` que o Antigravity pede, sem aprovar nem bloquear nada (#2, #174).
+- Guias de agentes e de hooks (pt e en) com a instalação do Antigravity, o que ele lê de instruções (`AGENTS.md`, `GEMINI.md`, `.agents/rules`) e de skills (`.agents/skills`), e o modelo de issue "teste de agente" com a conferência da presença (#2, #174).
+
 ### Changed
 
+- Configurações › Uso mostra a fonte do Antigravity como indisponível: o `transcript.jsonl` não tem formato documentado e não traz o modelo nem a pasta de trabalho; do Antigravity, o Skyle mostra a presença e as chamadas do MCP, sem preço cadastrado (#2, #174).
+- A presença lê também os campos em camelCase dos hooks (`hookEventName`, `conversationId`, `toolCall`), sem guardar prompt, argumentos nem o caminho do transcrito (#2, #174).
 - README: os instaladores não têm assinatura de código; o `SHA256SUMS` confere se o arquivo baixado é o gerado pelo GitHub Actions, mas não substitui a assinatura (#173).
 
 ## [1.7.0] - 2026-12-03

@@ -18,6 +18,7 @@ export function StatusAgentes({ variante = 'lateral' }: { variante?: 'lateral' |
   const agentes = dados?.agentes ?? [
     { agente: 'claude' as const, mcp_em: null, hooks_em: null },
     { agente: 'codex' as const, mcp_em: null, hooks_em: null },
+    { agente: 'antigravity' as const, mcp_em: null, hooks_em: null },
   ]
   // Relógio do servidor no momento da leitura: o status é renovado a cada 30 s.
   const agora = dados ? Date.parse(dados.agora) : 0

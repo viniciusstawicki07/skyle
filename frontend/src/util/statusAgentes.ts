@@ -11,6 +11,7 @@ export type EstadoConexao = 'recente' | 'antigo' | 'nunca'
 export const NOME_AGENTE: Record<StatusAgente['agente'], string> = mensagensDinamicas(() => ({
   claude: t("comum.claudeCode.texto"),
   codex: t("comum.codex.texto"),
+  antigravity: t("comum.antigravity.texto"),
 }))
 
 function instante(iso: string | null): number | null {
