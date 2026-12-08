@@ -53,9 +53,7 @@ The screenshots use fictional demo projects.
 
 **Desktop app (recommended).** Download the installer for your system from [Releases](https://github.com/viniciusstawicki07/skyle/releases): Windows (`.exe`, per-user install, no administrator rights), macOS (`.dmg`) or Linux (AppImage). Your data is stored in a separate folder and is kept when you update or uninstall. See the [desktop guide](docs/guia/en/desktop.md).
 
-Each release includes `SHA256SUMS` so you can verify the download.
-
-**Code signing.** Windows releases will use free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org); the application is under review, and the policy is in [CODE_SIGNING.md](CODE_SIGNING.md). Until a release says it is signed, the system or an antivirus may warn on first launch.
+The installers are not code-signed, so the system or an antivirus may warn on first launch. Each release includes `SHA256SUMS`: it confirms that the file you downloaded matches the one built by GitHub Actions, but it does not replace a code signature.
 
 **Docker.** On Windows, macOS or Linux:
 
